@@ -136,6 +136,16 @@ public static class ProjectScaffolder
     public static string Existing(string folder) =>
         Directory.Exists(folder) ? Directory.GetFiles(folder, "*.sln").FirstOrDefault() ?? folder : folder;
 
+    /// <summary>
+    /// The path of a file that Moodle names, or null when it is not here. The name comes from the site, so it must not lead
+    /// out of the folder.
+    /// </summary>
+    public static string? PathOf(string folder, string name)
+    {
+        var path = ProjectRules.IsValid(name, true, true) ? Path.Combine(folder, name.Replace('/', Path.DirectorySeparatorChar)) : null;
+        return File.Exists(path) ? path : null;
+    }
+
     /// <summary>The files of a folder without those of the IDE and of a build.</summary>
     internal static IEnumerable<string> SourceFiles(string folder)
     {

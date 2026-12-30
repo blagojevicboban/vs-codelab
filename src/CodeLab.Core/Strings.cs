@@ -11,14 +11,27 @@ using System.Resources;
 
 namespace CodeLab.Core;
 
-/// <summary>The texts of the extension, from Strings.resx and its translations.</summary>
+/// <summary>
+/// The texts of the extension. The translations are in this assembly and not in satellites: Visual Studio gives the satellite it
+/// loaded first also for another language.
+/// </summary>
 public static class Strings
 {
-    private static readonly ResourceManager Manager = new("CodeLab.Core.Strings", typeof(Strings).Assembly);
+    private static readonly ResourceManager English = Texts("Strings");
+
+    private static readonly ResourceManager SerbianLatin = Texts("StringsSrLatn");
+
+    private static readonly ResourceManager SerbianCyrillic = Texts("StringsSrCyrl");
+
+    /// <summary>The language of the texts, see Language.</summary>
+    public static CultureInfo Culture { get; set; } = CultureInfo.CurrentUICulture;
 
     public static string Get(string key, params object[] args)
     {
-        var text = Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key;
+        var texts = Culture.Name switch { "sr-Latn" => SerbianLatin, "sr-Cyrl" => SerbianCyrillic, _ => English };
+        var text = texts.GetString(key, CultureInfo.InvariantCulture) ?? key;
         return args.Length == 0 ? text : string.Format(CultureInfo.CurrentCulture, text, args);
     }
+
+    private static ResourceManager Texts(string name) => new("CodeLab.Core." + name, typeof(Strings).Assembly);
 }

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Accept" xml:space="preserve"><value>Prihvatam izjavu</value></data>
+  <data name="AllSites" xml:space="preserve"><value>Nalozi</value></data>
+  <data name="Assignments" xml:space="preserve"><value>Zadaci</value></data>
+  <data name="BrowserDone" xml:space="preserve"><value>Visual Studio je povezan. Ovu stranicu možeš da zatvoriš.</value></data>
+  <data name="BrowserWrong" xml:space="preserve"><value>Ovo nije odgovor koji Visual Studio čeka. Poveži se ponovo iz Visual Studio-a.</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Otkaži</value></data>
+  <data name="Comments" xml:space="preserve"><value>Komentari nastavnika: {0}</value></data>
+  <data name="Connect" xml:space="preserve"><value>Poveži sa Moodle-om</value></data>
+  <data name="ConnectCode" xml:space="preserve"><value>Kod iz pregledača</value></data>
+  <data name="ConnectIntro" xml:space="preserve"><value>Upiši adresu Moodle-a svoje škole. Otvara se pregledač, tamo se prijavi kao i uvek i dozvoli pristup.</value></data>
+  <data name="ConnectManual" xml:space="preserve"><value>Pregledač ne može da dođe do Visual Studio-a? Uzmi kod za kopiranje</value></data>
+  <data name="ConnectUse" xml:space="preserve"><value>Upotrebi kod</value></data>
+  <data name="ConnectWaiting" xml:space="preserve"><value>Čekam pregledač...</value></data>
+  <data name="Disconnect" xml:space="preserve"><value>Prekini vezu</value></data>
+  <data name="Draft" xml:space="preserve"><value>Nacrt</value></data>
+  <data name="Due" xml:space="preserve"><value>Rok: {0}</value></data>
+  <data name="ErrorAddress" xml:space="preserve"><value>Adresa sajta nije ispravna. Upiši je kao u pregledaču, na primer https://moodle.skola.edu.rs.</value></data>
+  <data name="ErrorAnswer" xml:space="preserve"><value>Sajt nije odgovorio kako treba. Proveri adresu i da li sajt ima CodeLab predaju projekta sa uključenim Visual Studio-om.</value></data>
+  <data name="ErrorBinary" xml:space="preserve"><value>nije tekstualni fajl</value></data>
+  <data name="ErrorEncoding" xml:space="preserve"><value>nije sačuvan kao UTF-8</value></data>
+  <data name="ErrorFolder" xml:space="preserve"><value>ovaj zadatak nema fascikle</value></data>
+  <data name="ErrorHttp" xml:space="preserve"><value>Sajt je odgovorio greškom {0}.</value></data>
+  <data name="ErrorHttps" xml:space="preserve"><value>Adresa mora da počinje sa https://.</value></data>
+  <data name="ErrorLarge" xml:space="preserve"><value>veći je od {0} KB</value></data>
+  <data name="ErrorMain" xml:space="preserve"><value>Glavni program ne sme da bude u fascikli.</value></data>
+  <data name="ErrorName" xml:space="preserve"><value>ime nije dozvoljeno (koristi slova bez kvačica, cifre i _)</value></data>
+  <data name="ErrorNetwork" xml:space="preserve"><value>Sajt nije dostupan: {0}</value></data>
+  <data name="ErrorNoFiles" xml:space="preserve"><value>Nema koda za slanje.</value></data>
+  <data name="ErrorRedirect" xml:space="preserve"><value>Sajt je premešten na {0}. Poveži se sa tom adresom.</value></data>
+  <data name="ErrorSignIn" xml:space="preserve"><value>Veza je istekla. Ponovo se poveži sa Moodle-om.</value></data>
+  <data name="ErrorTimeout" xml:space="preserve"><value>Sajt nije odgovorio na vreme.</value></data>
+  <data name="ErrorTooMany" xml:space="preserve"><value>Broj fajlova u projektu je {0}, a ovaj zadatak dozvoljava {1}.</value></data>
+  <data name="ErrorTotal" xml:space="preserve"><value>Svi fajlovi zajedno su veći od {0} KB.</value></data>
+  <data name="Files" xml:space="preserve"><value>Fajlovi koji se šalju</value></data>
+  <data name="Final" xml:space="preserve"><value>Predaj na ocenjivanje (posle toga ne možeš da menjaš)</value></data>
+  <data name="Grade" xml:space="preserve"><value>Ocena: {0}</value></data>
+  <data name="Language" xml:space="preserve"><value>Jezik</value></data>
+  <data name="LanguageAuto" xml:space="preserve"><value>Automatski</value></data>
+  <data name="NoAssignments" xml:space="preserve"><value>Još nijedan zadatak ne dozvoljava Visual Studio. Nastavnik to uključuje u podešavanjima zadatka.</value></data>
+  <data name="NotConnected" xml:space="preserve"><value>Poveži se sa Moodle-om da vidiš svoje zadatke.</value></data>
+  <data name="NotDownloaded" xml:space="preserve"><value>Prvo otvori projekat ovog zadatka.</value></data>
+  <data name="NotHere" xml:space="preserve"><value>Ovaj zadatak sada ne može da se preda iz Visual Studio-a. Otvori ga u Moodle-u.</value></data>
+  <data name="Open" xml:space="preserve"><value>Otvori projekat</value></data>
+  <data name="OpenInMoodle" xml:space="preserve"><value>Otvori u Moodle-u</value></data>
+  <data name="OpenLatest" xml:space="preserve"><value>Preuzmi ponovo</value></data>
+  <data name="OpenLatestAsk" xml:space="preserve"><value>Fajlovi na ovom računaru se zamenjuju onima iz Moodle-a. Kopija tvojih fajlova ostaje u fascikli pored. Nastaviti?</value></data>
+  <data name="OpenLatestDone" xml:space="preserve"><value>Preuzeto. Tvoji stari fajlovi su u fascikli {0}.</value></data>
+  <data name="Overwrite" xml:space="preserve"><value>Moodle ima noviju predaju od one od koje su ovi fajlovi napravljeni, možda poslatu sa drugog računara ili iz pregledača. Zameniti je fajlovima sa ovog računara?</value></data>
+  <data name="Refresh" xml:space="preserve"><value>Osveži</value></data>
+  <data name="Remember" xml:space="preserve"><value>Zapamti vezu na ovom računaru (ne na zajedničkom)</value></data>
+  <data name="RunTests" xml:space="preserve"><value>Pokreni Moodle testove</value></data>
+  <data name="SavedDraft" xml:space="preserve"><value>Projekat je sačuvan kao nacrt. Još nije predat na ocenjivanje.</value></data>
+  <data name="Search" xml:space="preserve"><value>Traži</value></data>
+  <data name="ShowComments" xml:space="preserve"><value>Prikaži komentare</value></data>
+  <data name="Site" xml:space="preserve"><value>Adresa sajta</value></data>
+  <data name="SkippedFiles" xml:space="preserve"><value>Ne šalje se</value></data>
+  <data name="StatusNew" xml:space="preserve"><value>Nije predato</value></data>
+  <data name="StatusReopened" xml:space="preserve"><value>Otvoreno za novi pokušaj</value></data>
+  <data name="Submit" xml:space="preserve"><value>Predaj na Moodle</value></data>
+  <data name="Submitted" xml:space="preserve"><value>Predato</value></data>
+  <data name="SubmittedDone" xml:space="preserve"><value>Projekat je predat.</value></data>
+  <data name="Tests" xml:space="preserve"><value>Testovi: {0} od {1}</value></data>
+  <data name="TestsBusy" xml:space="preserve"><value>Server sada ne može da pokrene testove. Pokušaj ponovo za minut.</value></data>
+  <data name="TestsDone" xml:space="preserve"><value>Testovi su pokrenuti na tvojim fajlovima. Nastavnik ne prikazuje rezultat.</value></data>
+  <data name="TestsNone" xml:space="preserve"><value>Ovaj zadatak nema testove.</value></data>
+  <data name="TestsResult" xml:space="preserve"><value>Prošlo je {0} od {1} testova.</value></data>
+  <data name="Working" xml:space="preserve"><value>Radim...</value></data>
+</root>

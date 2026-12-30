@@ -9,7 +9,10 @@
 using System;
 using System.IO;
 using EnvDTE;
+using EnvDTE80;
+using Microsoft.VisualStudio;
 using Microsoft.VisualStudio.Shell;
+using Microsoft.VisualStudio.Shell.Interop;
 
 namespace CodeLab.VS;
 
@@ -52,6 +55,21 @@ internal static class StudioProjects
     {
         ThreadHelper.ThrowIfNotOnUIThread();
         Dte.ExecuteCommand("File.SaveAll");
+    }
+
+    /// <summary>The folder of the solution that is open, or the folder that is open without one.</summary>
+    public static string? OpenedFolder()
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        return Package.GetGlobalService(typeof(SVsSolution)) is IVsSolution solution
+            && solution.GetSolutionInfo(out var folder, out _, out _) == VSConstants.S_OK && !string.IsNullOrEmpty(folder)
+            ? folder.TrimEnd('\\') : null;
+    }
+
+    public static void ShowMessages()
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        ((DTE2)Dte).ToolWindows.ErrorList.ShowMessages = true;
     }
 
     /// <summary>Close the solution when it is in this folder, so that its files can be replaced.</summary>

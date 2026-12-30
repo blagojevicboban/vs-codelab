@@ -74,6 +74,13 @@ public sealed class MoodleClient
     public Task<AssignmentDetails> GetAssignmentAsync(int cmId, CancellationToken cancel = default) =>
         CallAsync<AssignmentDetails>(Prefix + "get_assignment", new() { ["cmid"] = cmId.ToString() }, cancel);
 
+    /// <summary>The comments of the teacher; none until the grade is released.</summary>
+    public async Task<IReadOnlyList<TeacherComment>> MyCommentsAsync(int cmId, CancellationToken cancel = default)
+    {
+        var answer = await CallAsync<JObject>(Prefix + "my_comments", new() { ["cmid"] = cmId.ToString() }, cancel).ConfigureAwait(false);
+        return answer["comments"]?.ToObject<List<TeacherComment>>() ?? new List<TeacherComment>();
+    }
+
     public Task<TestResult> RunTestsAsync(int cmId, IEnumerable<ProjectFile> files, CancellationToken cancel = default) =>
         CallAsync<TestResult>(Prefix + "run_tests",
             new() { ["cmid"] = cmId.ToString(), ["files"] = JsonConvert.SerializeObject(files) }, cancel);

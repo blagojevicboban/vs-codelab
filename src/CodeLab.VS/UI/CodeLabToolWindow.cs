@@ -6,7 +6,10 @@
 //
 // Copyright 2026 Boban Blagojević
 
+using System;
+using System.Globalization;
 using System.Runtime.InteropServices;
+using CodeLab.Core;
 using Microsoft.VisualStudio.Imaging;
 using Microsoft.VisualStudio.Shell;
 
@@ -16,10 +19,41 @@ namespace CodeLab.VS.UI;
 [Guid("e4b1f7f2-8f5c-4d0c-a8de-6f1f4c0a9b37")]
 public sealed class CodeLabToolWindow : ToolWindowPane
 {
+    private readonly AccountStore store = new(AccountStore.DefaultPath);
+
+    private TeacherComments? comments;
+
     public CodeLabToolWindow() : base(null)
     {
         Caption = "CodeLab";
         BitmapImageMoniker = KnownMonikers.CodeDefinitionWindow;
-        Content = new AssignmentsControl();
+    }
+
+    protected override void Initialize()
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        base.Initialize();
+        comments = new TeacherComments(this, store);
+        ShowIn(Language.Load(Language.DefaultPath));
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            comments?.Dispose();
+        }
+        base.Dispose(disposing);
+    }
+
+    /// <summary>The texts are read when the window is made, so another language makes it again; the accounts stay.</summary>
+    private void ShowIn(string language)
+    {
+        Strings.Culture = Language.Resolve(language, CultureInfo.CurrentUICulture, CultureInfo.CurrentCulture);
+        Content = new AssignmentsControl(store, comments!, language, chosen =>
+        {
+            Language.Save(Language.DefaultPath, chosen);
+            ShowIn(chosen);
+        });
     }
 }

@@ -71,6 +71,7 @@
         <Button x:Name="OpenButton" Content="{ui:Text Open}" Click="OnOpen" />
         <Button x:Name="LatestButton" Content="{ui:Text OpenLatest}" Click="OnOpenLatest" />
         <Button x:Name="TestsButton" Content="{ui:Text RunTests}" Click="OnRunTests" />
+        <Button x:Name="CommentsButton" Content="{ui:Text ShowComments}" Click="OnComments" />
         <Button x:Name="SubmitButton" Content="{ui:Text Submit}" Click="OnSubmit" />
         <Button Content="{ui:Text OpenInMoodle}" Click="OnOpenInMoodle" />
       </WrapPanel>
@@ -78,6 +79,10 @@
         <TextBox x:Name="Intro" IsReadOnly="True" BorderThickness="0" Background="Transparent" TextWrapping="Wrap" />
       </ScrollViewer>
     </DockPanel>
-    <TextBlock x:Name="Status" Grid.Row="5" Margin="0,6,0,0" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+    <DockPanel Grid.Row="5" Margin="0,6,0,0">
+      <ComboBox x:Name="Languages" DockPanel.Dock="Right" VerticalAlignment="Bottom" Margin="6,0,0,0" MinWidth="90"
+                AutomationProperties.Name="{ui:Text Language}" ToolTip="{ui:Text Language}" />
+      <TextBlock x:Name="Status" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+    </DockPanel>
   </Grid>
 </UserControl>

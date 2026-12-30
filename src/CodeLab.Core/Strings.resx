@@ -17,9 +17,7 @@
   <data name="ConnectManual" xml:space="preserve"><value>The browser cannot reach Visual Studio? Get a code to copy</value></data>
   <data name="ConnectUse" xml:space="preserve"><value>Use the code</value></data>
   <data name="ConnectWaiting" xml:space="preserve"><value>Waiting for the browser...</value></data>
-  <data name="Connected" xml:space="preserve"><value>Connected: {0}</value></data>
   <data name="Disconnect" xml:space="preserve"><value>Disconnect</value></data>
-  <data name="Done" xml:space="preserve"><value>Done.</value></data>
   <data name="Draft" xml:space="preserve"><value>Draft</value></data>
   <data name="Due" xml:space="preserve"><value>Due: {0}</value></data>
   <data name="ErrorAddress" xml:space="preserve"><value>The address of the site is not correct. Type it as in the browser, for example https://moodle.school.edu.</value></data>
@@ -34,7 +32,6 @@
   <data name="ErrorName" xml:space="preserve"><value>the name is not allowed (use letters without accents, digits and _)</value></data>
   <data name="ErrorNetwork" xml:space="preserve"><value>The site cannot be reached: {0}</value></data>
   <data name="ErrorNoFiles" xml:space="preserve"><value>There is no code to send.</value></data>
-  <data name="ErrorOtherUser" xml:space="preserve"><value>This folder has the work of another user.</value></data>
   <data name="ErrorRedirect" xml:space="preserve"><value>The site has moved to {0}. Connect with that address.</value></data>
   <data name="ErrorSignIn" xml:space="preserve"><value>The connection has expired. Connect to Moodle again.</value></data>
   <data name="ErrorTimeout" xml:space="preserve"><value>The site did not answer in time.</value></data>
@@ -43,6 +40,8 @@
   <data name="Files" xml:space="preserve"><value>Files that will be sent</value></data>
   <data name="Final" xml:space="preserve"><value>Submit for grading (you cannot change it after that)</value></data>
   <data name="Grade" xml:space="preserve"><value>Grade: {0}</value></data>
+  <data name="Language" xml:space="preserve"><value>Language</value></data>
+  <data name="LanguageAuto" xml:space="preserve"><value>Automatic</value></data>
   <data name="NoAssignments" xml:space="preserve"><value>No assignment allows Visual Studio yet. The teacher turns it on in the settings of the assignment.</value></data>
   <data name="NotConnected" xml:space="preserve"><value>Connect to Moodle to see your assignments.</value></data>
   <data name="NotDownloaded" xml:space="preserve"><value>Open the assignment first.</value></data>
@@ -58,6 +57,7 @@
   <data name="RunTests" xml:space="preserve"><value>Run Moodle tests</value></data>
   <data name="SavedDraft" xml:space="preserve"><value>The project is saved as a draft. It is not submitted for grading yet.</value></data>
   <data name="Search" xml:space="preserve"><value>Search</value></data>
+  <data name="ShowComments" xml:space="preserve"><value>Show comments</value></data>
   <data name="Site" xml:space="preserve"><value>Address of the site</value></data>
   <data name="SkippedFiles" xml:space="preserve"><value>Not sent</value></data>
   <data name="StatusNew" xml:space="preserve"><value>Not submitted</value></data>

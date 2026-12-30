@@ -101,6 +101,15 @@ public class ConnectionTests
     }
 
     [Fact]
+    public async Task CommentsAreRead()
+    {
+        using var site = new FakeSite("""{"comments":[{"id":1,"filename":"Form1.cs","line":3,"comment":"Zašto?","teacher":"Ana","time":"danas"}]}""");
+        var comment = Assert.Single(await new MoodleClient(site.Address, "t").MyCommentsAsync(7));
+        Assert.Equal(("Form1.cs", 3, "Zašto?", "Ana"), (comment.FileName, comment.Line, comment.Text, comment.Teacher));
+        Assert.Contains("wsfunction=assignsubmission_codelab_ide_my_comments", site.Body);
+    }
+
+    [Fact]
     public async Task RedirectIsNotFollowed()
     {
         using var site = new FakeSite("", "HTTP/1.1 302 Found\r\nLocation: https://other.example/");

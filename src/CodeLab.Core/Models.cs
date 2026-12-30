@@ -76,6 +76,19 @@ public sealed class TestResult
     [JsonProperty("message")] public string Message { get; set; } = "";
 }
 
+/// <summary>A comment of the teacher on a line of the submitted project.</summary>
+public sealed class TeacherComment
+{
+    [JsonProperty("id")] public int Id { get; set; }
+    [JsonProperty("filename")] public string FileName { get; set; } = "";
+
+    /// <summary>The line in the submitted file, from 1.</summary>
+    [JsonProperty("line")] public int Line { get; set; }
+    [JsonProperty("comment")] public string Text { get; set; } = "";
+    [JsonProperty("teacher")] public string Teacher { get; set; } = "";
+    [JsonProperty("time")] public string Time { get; set; } = "";
+}
+
 /// <summary>Who the token belongs to.</summary>
 public sealed class SiteInfo
 {

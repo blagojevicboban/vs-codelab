@@ -27,16 +27,30 @@ namespace CodeLab.VS.UI;
 /// <summary>The accounts, the assignments of the chosen one, and what can be done with an assignment.</summary>
 public partial class AssignmentsControl : UserControl
 {
-    private readonly AccountStore store = new(AccountStore.DefaultPath);
+    private readonly AccountStore store;
+
+    private readonly TeacherComments comments;
 
     private bool busy;
 
     // The answers of the site that arrive after the user chose something else are not shown.
     private int request;
 
-    public AssignmentsControl()
+    /// <param name="store">The connected users.</param>
+    /// <param name="comments">The comments in the Error List.</param>
+    /// <param name="language">The language that is chosen, see Language.</param>
+    /// <param name="choose">What to do when the user chooses another one.</param>
+    public AssignmentsControl(AccountStore store, TeacherComments comments, string language, Action<string> choose)
     {
+        this.store = store;
+        this.comments = comments;
         InitializeComponent();
+        foreach (var choice in Core.Language.Choices)
+        {
+            var name = choice switch { "en" => "English", "sr-Latn" => "Srpski", "sr-Cyrl" => "Српски", _ => Strings.Get("LanguageAuto") };
+            Languages.Items.Add(new ComboBoxItem { Content = name, Tag = choice, IsSelected = choice == language });
+        }
+        Languages.SelectionChanged += (_, _) => choose((string)((ComboBoxItem)Languages.SelectedItem).Tag);
         ShowAccounts(store.Accounts.FirstOrDefault());
     }
 
@@ -67,6 +81,7 @@ public partial class AssignmentsControl : UserControl
     {
         ConnectButton.IsEnabled = !busy;
         Accounts.IsEnabled = !busy;
+        Languages.IsEnabled = !busy;
         // Not IsEnabled: a list that is off is light grey in the dark theme.
         List.IsHitTestVisible = !busy;
         RefreshButton.IsEnabled = DisconnectButton.IsEnabled = !busy && Current != null;
@@ -78,6 +93,8 @@ public partial class AssignmentsControl : UserControl
         LatestButton.IsEnabled = !busy;
         TestsButton.Visibility = assignment?.HasTests == true ? Visibility.Visible : Visibility.Collapsed;
         TestsButton.IsEnabled = !busy && here;
+        CommentsButton.Visibility = assignment?.Comments > 0 ? Visibility.Visible : Visibility.Collapsed;
+        CommentsButton.IsEnabled = !busy;
         SubmitButton.IsEnabled = !busy && here && assignment?.CanSubmit == true;
     }
 
@@ -139,6 +156,8 @@ public partial class AssignmentsControl : UserControl
         var assignments = await Client(account).ListAssignmentsAsync();
         await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
         ShowList(assignments, selected);
+        await comments.LoadAsync();
+        await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
         if (assignments.Count == 0)
         {
             Status.Text = Strings.Get("NoAssignments");
@@ -262,6 +281,28 @@ public partial class AssignmentsControl : UserControl
             var path = ProjectScaffolder.Write(folder, account, details, DotNetSdk.FrameworkFor(StudioProjects.Major));
             StudioProjects.Open(path, MainFile(folder));
             Status.Text = backup.Length > 0 ? Strings.Get("OpenLatestDone", backup) : "";
+        });
+    }
+
+    /// <summary>The comments are for the project that is open, so open the one of this assignment first.</summary>
+    private void OnComments(object sender, RoutedEventArgs e)
+    {
+        if (Current is not { } account || Selected is not { } assignment)
+        {
+            return;
+        }
+        Run(async () =>
+        {
+            await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
+            var folder = ProjectScaffolder.Find(ProjectScaffolder.DefaultRoot, account, assignment)
+                ?? throw new CodeLabException(Strings.Get("NotDownloaded"));
+            if (!string.Equals(folder, StudioProjects.OpenedFolder(), StringComparison.OrdinalIgnoreCase))
+            {
+                StudioProjects.Open(ProjectScaffolder.Existing(folder), MainFile(folder));
+            }
+            await comments.LoadAsync();
+            await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
+            comments.Show();
         });
     }
 
