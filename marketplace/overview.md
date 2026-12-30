@@ -72,8 +72,10 @@ Projects that a group submits together can be graded only in Moodle.
 - The extension talks only to the Moodle site you typed, over HTTPS. When you run the tests, the site sends your files to the
   CodeLab server that its administrator chose.
 
-## Free
+## Free and open source
 
-The extension is free, under the GNU GPL v3 or later. This is a preview: please report what does not work.
+The extension is free, under the GNU GPL v3 or later. The code is on
+[GitHub](https://github.com/blagojevicboban/vs-codelab). This is a preview: please
+[report what does not work](https://github.com/blagojevicboban/vs-codelab/issues).
 
 More about CodeLab: [codelabedu.com](https://codelabedu.com/)

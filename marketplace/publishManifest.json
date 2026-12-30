@@ -16,5 +16,6 @@
   "priceCategory": "free",
   "publisher": "blagojevicboban",
   "private": false,
-  "qna": true
+  "qna": true,
+  "repo": "https://github.com/blagojevicboban/vs-codelab"
 }
