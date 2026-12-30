@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0 (in development)
+## 0.3.0 (2026-12-30, preview on the Visual Studio Marketplace)
 
 - For a teacher: the list of the saved projects of the students, with a filter for those that wait for a grade; a project opens
   with one click and runs with F5.

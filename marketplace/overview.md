@@ -11,6 +11,8 @@ with F5.
 > **Your Moodle site needs the plugin [CodeLab assignment submission](https://github.com/blagojevicboban/moodle-assignsubmission_codelab),
 > a version newer than 0.12.0.** The administrator and the teacher have to allow Visual Studio in it, see *Requirements*.
 > Without that this extension has nothing to show.
+>
+> **That version of the plugin is not released yet.** Until it is out, this preview is here to look at and to plan with.
 
 ## For students
 
@@ -70,7 +72,7 @@ Projects that a group submits together can be graded only in Moodle.
 - The extension talks only to the Moodle site you typed, over HTTPS. When you run the tests, the site sends your files to the
   CodeLab server that its administrator chose.
 
-## Free and open source
+## Free
 
 The extension is free, under the GNU GPL v3 or later. This is a preview: please report what does not work.
 
