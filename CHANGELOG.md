@@ -6,6 +6,8 @@
   with one click and runs with F5.
 - Comments on the lines of the project of a student from the menu of the code, also when the teacher changed the code here.
 - A project keeps its name in the folder after the assignment gets another one in Moodle.
+- Another language is shown at once; until now the window kept the old texts until Visual Studio was started again.
+- The description and the screenshots for the Visual Studio Marketplace are in `marketplace`.
 
 ## 0.2.0 (in development)
 

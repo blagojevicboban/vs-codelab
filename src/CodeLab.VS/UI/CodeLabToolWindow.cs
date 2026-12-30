@@ -9,6 +9,7 @@
 using System;
 using System.Globalization;
 using System.Runtime.InteropServices;
+using System.Windows.Controls;
 using CodeLab.Core;
 using Microsoft.VisualStudio.Imaging;
 using Microsoft.VisualStudio.Shell;
@@ -20,6 +21,9 @@ namespace CodeLab.VS.UI;
 public sealed class CodeLabToolWindow : ToolWindowPane
 {
     private readonly AccountStore store = new(AccountStore.DefaultPath);
+
+    // Visual Studio takes Content only once, so another language replaces what is inside this one.
+    private readonly ContentControl host = new() { Focusable = false };
 
     private TeacherComments? comments;
 
@@ -38,6 +42,7 @@ public sealed class CodeLabToolWindow : ToolWindowPane
         {
             package.Comments = comments;
         }
+        Content = host;
         ShowIn(Language.Load(Language.DefaultPath));
     }
 
@@ -54,7 +59,7 @@ public sealed class CodeLabToolWindow : ToolWindowPane
     private void ShowIn(string language)
     {
         Strings.Culture = Language.Resolve(language, CultureInfo.CurrentUICulture, CultureInfo.CurrentCulture);
-        Content = new AssignmentsControl(store, comments!, language, chosen =>
+        host.Content = new AssignmentsControl(store, comments!, language, chosen =>
         {
             Language.Save(Language.DefaultPath, chosen);
             ShowIn(chosen);

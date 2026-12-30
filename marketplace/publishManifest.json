@@ -1,0 +1,20 @@
+{
+  "$schema": "http://json.schemastore.org/vsix-publish",
+  "categories": [ "coding", "programming languages" ],
+  "identity": {
+    "internalName": "CodeLabForVisualStudio"
+  },
+  "overview": "overview.md",
+  "assetFiles": [
+    { "pathOnDisk": "images/designer.png", "targetPath": "images/designer.png" },
+    { "pathOnDisk": "images/comments.png", "targetPath": "images/comments.png" },
+    { "pathOnDisk": "images/tests.png", "targetPath": "images/tests.png" },
+    { "pathOnDisk": "images/submit.png", "targetPath": "images/submit.png" },
+    { "pathOnDisk": "images/teacher.png", "targetPath": "images/teacher.png" },
+    { "pathOnDisk": "images/comment.png", "targetPath": "images/comment.png" }
+  ],
+  "priceCategory": "free",
+  "publisher": "blagojevicboban",
+  "private": false,
+  "qna": true
+}
