@@ -14,6 +14,18 @@
     </Style>
     <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Static shell:VsResourceKeys.ComboBoxStyleKey}}" />
     <Style TargetType="TextBox" BasedOn="{StaticResource {x:Static shell:VsResourceKeys.TextBoxStyleKey}}" />
+    <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Static shell:VsResourceKeys.CheckBoxStyleKey}}" />
+    <Style x:Key="Line" TargetType="ListBoxItem">
+      <Setter Property="Foreground" Value="{DynamicResource {x:Static platform:EnvironmentColors.ToolWindowTextBrushKey}}" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+    </Style>
+    <DataTemplate x:Key="NameAndSummary">
+      <StackPanel Margin="4,2">
+        <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding Summary}" Opacity="0.75" FontSize="11" TextWrapping="Wrap" />
+      </StackPanel>
+    </DataTemplate>
     <Style TargetType="ScrollViewer" BasedOn="{StaticResource {x:Static shell:VsResourceKeys.ScrollViewerStyleKey}}" />
   </UserControl.Resources>
   <Grid Margin="8">
@@ -37,8 +49,9 @@
       <TextBlock x:Name="SearchLabel" Text="{ui:Text Search}" VerticalAlignment="Center" Margin="0,0,6,0" />
       <TextBox x:Name="Search" TextChanged="OnSearch" AutomationProperties.LabeledBy="{Binding ElementName=SearchLabel}" />
     </DockPanel>
-    <ListBox x:Name="List" Grid.Row="2" SelectionChanged="OnSelected" MouseDoubleClick="OnDoubleClick"
+    <ListBox x:Name="List" IsSynchronizedWithCurrentItem="False" Grid.Row="2" SelectionChanged="OnSelected" MouseDoubleClick="OnDoubleClick"
              AutomationProperties.Name="{ui:Text Assignments}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+             ItemContainerStyle="{StaticResource Line}" ItemTemplate="{StaticResource NameAndSummary}"
              Style="{StaticResource {x:Static shell:VsResourceKeys.ThemedDialogListBoxStyleKey}}">
       <ListBox.GroupStyle>
         <GroupStyle>
@@ -49,21 +62,6 @@
           </GroupStyle.HeaderTemplate>
         </GroupStyle>
       </ListBox.GroupStyle>
-      <ListBox.ItemContainerStyle>
-        <Style TargetType="ListBoxItem">
-          <Setter Property="Foreground" Value="{DynamicResource {x:Static platform:EnvironmentColors.ToolWindowTextBrushKey}}" />
-          <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-          <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
-        </Style>
-      </ListBox.ItemContainerStyle>
-      <ListBox.ItemTemplate>
-        <DataTemplate>
-          <StackPanel Margin="4,2">
-            <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
-            <TextBlock Text="{Binding Summary}" Opacity="0.75" FontSize="11" TextWrapping="Wrap" />
-          </StackPanel>
-        </DataTemplate>
-      </ListBox.ItemTemplate>
     </ListBox>
     <GridSplitter Grid.Row="3" Height="6" HorizontalAlignment="Stretch" ResizeBehavior="PreviousAndNext" Background="Transparent" />
     <DockPanel x:Name="Details" Grid.Row="4" Visibility="Collapsed">
@@ -75,9 +73,16 @@
         <Button x:Name="SubmitButton" Content="{ui:Text Submit}" Click="OnSubmit" />
         <Button Content="{ui:Text OpenInMoodle}" Click="OnOpenInMoodle" />
       </WrapPanel>
-      <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <TextBox x:Name="Intro" IsReadOnly="True" BorderThickness="0" Background="Transparent" TextWrapping="Wrap" />
-      </ScrollViewer>
+      <CheckBox x:Name="OnlyToGrade" DockPanel.Dock="Top" Content="{ui:Text OnlyToGrade}" Margin="0,0,0,6" Checked="OnOnlyToGrade" Unchecked="OnOnlyToGrade" />
+      <Grid>
+        <ScrollViewer x:Name="IntroPane" VerticalScrollBarVisibility="Auto">
+          <TextBox x:Name="Intro" IsReadOnly="True" BorderThickness="0" Background="Transparent" TextWrapping="Wrap" />
+        </ScrollViewer>
+        <ListBox x:Name="Students" IsSynchronizedWithCurrentItem="False" SelectionChanged="OnStudentSelected" MouseDoubleClick="OnDoubleClick"
+                 AutomationProperties.Name="{ui:Text Submissions}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 ItemContainerStyle="{StaticResource Line}" ItemTemplate="{StaticResource NameAndSummary}"
+                 Style="{StaticResource {x:Static shell:VsResourceKeys.ThemedDialogListBoxStyleKey}}" />
+      </Grid>
     </DockPanel>
     <DockPanel Grid.Row="5" Margin="0,6,0,0">
       <ComboBox x:Name="Languages" DockPanel.Dock="Right" VerticalAlignment="Bottom" Margin="6,0,0,0" MinWidth="90"

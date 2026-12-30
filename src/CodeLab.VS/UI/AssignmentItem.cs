@@ -29,7 +29,8 @@ public sealed class AssignmentItem
     {
         get
         {
-            var parts = new List<string> { Language, Status };
+            var parts = new List<string> { Language };
+            parts.Add(Assignment.CanGrade ? Strings.Get("ToGrade", Assignment.ToGrade) : StatusOf(Assignment.Status));
             if (Assignment.TestsTotal > 0)
             {
                 parts.Add(Strings.Get("Tests", Assignment.TestsPassed, Assignment.TestsTotal));
@@ -63,7 +64,7 @@ public sealed class AssignmentItem
         _ => "",
     };
 
-    private string Status => Strings.Get(Assignment.Status switch
+    internal static string StatusOf(string status) => Strings.Get(status switch
     {
         "submitted" => "Submitted",
         "draft" => "Draft",

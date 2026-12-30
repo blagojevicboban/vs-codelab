@@ -10,7 +10,17 @@
   <data name="BrowserDone" xml:space="preserve"><value>Visual Studio je povezan. Ovu stranicu možeš da zatvoriš.</value></data>
   <data name="BrowserWrong" xml:space="preserve"><value>Ovo nije odgovor koji Visual Studio čeka. Poveži se ponovo iz Visual Studio-a.</value></data>
   <data name="Cancel" xml:space="preserve"><value>Otkaži</value></data>
+  <data name="CommentAdd" xml:space="preserve"><value>CodeLab: Komentar na ovu liniju...</value></data>
+  <data name="CommentDelete" xml:space="preserve"><value>CodeLab: Obriši komentar na ovoj liniji</value></data>
+  <data name="CommentDeleteAsk" xml:space="preserve"><value>Obrisati ovaj komentar?</value></data>
+  <data name="CommentDeleted" xml:space="preserve"><value>Komentar je obrisan.</value></data>
+  <data name="CommentNoFile" xml:space="preserve"><value>Ovaj fajl nije u projektu koji je učenik poslao.</value></data>
+  <data name="CommentOld" xml:space="preserve"><value>Učenik je ponovo sačuvao projekat otkad je otvoren kod tebe. Otvori ga ponovo iz prozora CodeLab, pa napiši komentar.</value></data>
   <data name="Comments" xml:space="preserve"><value>Komentari nastavnika: {0}</value></data>
+  <data name="CommentSave" xml:space="preserve"><value>Sačuvaj komentar</value></data>
+  <data name="CommentSaved" xml:space="preserve"><value>Komentar je sačuvan u Moodle-u.</value></data>
+  <data name="CommentText" xml:space="preserve"><value>Komentar za učenika</value></data>
+  <data name="CommentWhere" xml:space="preserve"><value>{0}, linija {1}</value></data>
   <data name="Connect" xml:space="preserve"><value>Poveži sa Moodle-om</value></data>
   <data name="ConnectCode" xml:space="preserve"><value>Kod iz pregledača</value></data>
   <data name="ConnectIntro" xml:space="preserve"><value>Upiši adresu Moodle-a svoje škole. Otvara se pregledač, tamo se prijavi kao i uvek i dozvoli pristup.</value></data>
@@ -43,14 +53,18 @@
   <data name="Language" xml:space="preserve"><value>Jezik</value></data>
   <data name="LanguageAuto" xml:space="preserve"><value>Automatski</value></data>
   <data name="NoAssignments" xml:space="preserve"><value>Još nijedan zadatak ne dozvoljava Visual Studio. Nastavnik to uključuje u podešavanjima zadatka.</value></data>
+  <data name="NoStudentFiles" xml:space="preserve"><value>Ovaj projekat nema fajlove koji mogu ovde da se otvore.</value></data>
+  <data name="NoSubmissions" xml:space="preserve"><value>Još nijedan učenik nije sačuvao projekat.</value></data>
   <data name="NotConnected" xml:space="preserve"><value>Poveži se sa Moodle-om da vidiš svoje zadatke.</value></data>
   <data name="NotDownloaded" xml:space="preserve"><value>Prvo otvori projekat ovog zadatka.</value></data>
   <data name="NotHere" xml:space="preserve"><value>Ovaj zadatak sada ne može da se preda iz Visual Studio-a. Otvori ga u Moodle-u.</value></data>
+  <data name="OnlyToGrade" xml:space="preserve"><value>Samo za ocenjivanje</value></data>
   <data name="Open" xml:space="preserve"><value>Otvori projekat</value></data>
   <data name="OpenInMoodle" xml:space="preserve"><value>Otvori u Moodle-u</value></data>
   <data name="OpenLatest" xml:space="preserve"><value>Preuzmi ponovo</value></data>
   <data name="OpenLatestAsk" xml:space="preserve"><value>Fajlovi na ovom računaru se zamenjuju onima iz Moodle-a. Kopija tvojih fajlova ostaje u fascikli pored. Nastaviti?</value></data>
   <data name="OpenLatestDone" xml:space="preserve"><value>Preuzeto. Tvoji stari fajlovi su u fascikli {0}.</value></data>
+  <data name="OpenStudentAsk" xml:space="preserve"><value>Otvaraš program učenika. Kad ga pokreneš, ili otvoriš njegovu formu u dizajneru, on radi na ovom računaru sa tvojim pravima, kao svaki drugi program. Prvo pogledaj kod. Nastaviti?</value></data>
   <data name="Overwrite" xml:space="preserve"><value>Moodle ima noviju predaju od one od koje su ovi fajlovi napravljeni, možda poslatu sa drugog računara ili iz pregledača. Zameniti je fajlovima sa ovog računara?</value></data>
   <data name="Refresh" xml:space="preserve"><value>Osveži</value></data>
   <data name="Remember" xml:space="preserve"><value>Zapamti vezu na ovom računaru (ne na zajedničkom)</value></data>
@@ -62,6 +76,8 @@
   <data name="SkippedFiles" xml:space="preserve"><value>Ne šalje se</value></data>
   <data name="StatusNew" xml:space="preserve"><value>Nije predato</value></data>
   <data name="StatusReopened" xml:space="preserve"><value>Otvoreno za novi pokušaj</value></data>
+  <data name="StudentAgain" xml:space="preserve"><value>Učenik je ponovo sačuvao projekat, pa je ovo novi. Stari je u fascikli {0}.</value></data>
+  <data name="Submissions" xml:space="preserve"><value>Projekti učenika</value></data>
   <data name="Submit" xml:space="preserve"><value>Predaj na Moodle</value></data>
   <data name="Submitted" xml:space="preserve"><value>Predato</value></data>
   <data name="SubmittedDone" xml:space="preserve"><value>Projekat je predat.</value></data>
@@ -70,5 +86,7 @@
   <data name="TestsDone" xml:space="preserve"><value>Testovi su pokrenuti na tvojim fajlovima. Nastavnik ne prikazuje rezultat.</value></data>
   <data name="TestsNone" xml:space="preserve"><value>Ovaj zadatak nema testove.</value></data>
   <data name="TestsResult" xml:space="preserve"><value>Prošlo je {0} od {1} testova.</value></data>
+  <data name="ToGrade" xml:space="preserve"><value>Za ocenjivanje: {0}</value></data>
+  <data name="WaitsForGrade" xml:space="preserve"><value>Čeka ocenu</value></data>
   <data name="Working" xml:space="preserve"><value>Radim...</value></data>
 </root>

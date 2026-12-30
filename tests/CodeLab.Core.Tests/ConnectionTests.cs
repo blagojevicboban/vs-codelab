@@ -110,6 +110,25 @@ public class ConnectionTests
     }
 
     [Fact]
+    public async Task TeacherReadsProjectsAndComments()
+    {
+        using var list = new FakeSite("""{"submissions":[{"userid":31,"fullname":"Ana","status":"submitted","lastmodified":50,"testspassed":1,"teststotal":2,"grade":"","tograde":true,"comments":3}]}""");
+        var one = Assert.Single(await new MoodleClient(list.Address, "t").ListSubmissionsAsync(7));
+        Assert.Equal((31, "Ana", 50L, true, 3), (one.UserId, one.FullName, one.LastModified, one.ToGrade, one.Comments));
+
+        using var project = new FakeSite("""{"cmid":7,"name":"A","lang":"c","userid":31,"fullname":"Ana","lastmodified":50,"files":[{"name":"main.c","text":"x"}],"comments":[{"id":4,"filename":"main.c","line":1,"comment":"a<b","teacher":"T","time":"now"}]}""");
+        var details = await new MoodleClient(project.Address, "t").GetSubmissionAsync(7, 31);
+        Assert.Equal(("main.c", "a<b"), (details.Files[0].Name, details.Comments[0].Text));
+
+        using var add = new FakeSite("""{"comments":[]}""");
+        await new MoodleClient(add.Address, "t").AddCommentAsync(7, 31, "main.c", 3, "List<int> & č", 50);
+        var sent = System.Web.HttpUtility.ParseQueryString(add.Body);
+        Assert.Equal("assignsubmission_codelab_ide_add_comment", sent["wsfunction"]);
+        Assert.Equal(new[] { "7", "31", "main.c", "3", "List<int> & č", "50" },
+            new[] { sent["cmid"], sent["userid"], sent["filename"], sent["line"], sent["comment"], sent["lastmodified"] });
+    }
+
+    [Fact]
     public async Task RedirectIsNotFollowed()
     {
         using var site = new FakeSite("", "HTTP/1.1 302 Found\r\nLocation: https://other.example/");

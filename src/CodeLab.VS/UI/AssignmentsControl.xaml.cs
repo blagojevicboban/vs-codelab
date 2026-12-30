@@ -24,14 +24,23 @@ using Task = System.Threading.Tasks.Task;
 
 namespace CodeLab.VS.UI;
 
-/// <summary>The accounts, the assignments of the chosen one, and what can be done with an assignment.</summary>
+/// <summary>
+/// The accounts, the assignments of the chosen one, and what can be done with an assignment: a student works on it, a teacher
+/// opens the projects of the students.
+/// </summary>
 public partial class AssignmentsControl : UserControl
 {
     private readonly AccountStore store;
 
     private readonly TeacherComments comments;
 
+    // Once is enough for a teacher who opens thirty projects in a row.
+    private static bool warned;
+
     private bool busy;
+
+    // The student chosen last, to stay chosen after a refresh.
+    private int student;
 
     // The answers of the site that arrive after the user chose something else are not shown.
     private int request;
@@ -57,6 +66,8 @@ public partial class AssignmentsControl : UserControl
     private Account? Current => (Accounts.SelectedItem as ComboBoxItem)?.Tag as Account;
 
     private Assignment? Selected => (List.SelectedItem as AssignmentItem)?.Assignment;
+
+    private Submission? Student => (Students.SelectedItem as SubmissionItem)?.Submission;
 
     private static MoodleClient Client(Account account) => new(account.Site, account.Token);
 
@@ -88,12 +99,17 @@ public partial class AssignmentsControl : UserControl
         var assignment = Selected;
         var here = assignment != null && Current != null && ProjectScaffolder.Find(ProjectScaffolder.DefaultRoot, Current, assignment) != null;
         Details.Visibility = assignment == null ? Visibility.Collapsed : Visibility.Visible;
-        OpenButton.IsEnabled = !busy;
-        LatestButton.Visibility = here ? Visibility.Visible : Visibility.Collapsed;
+        var grades = assignment?.CanGrade == true;
+        IntroPane.Visibility = grades ? Visibility.Collapsed : Visibility.Visible;
+        Students.Visibility = OnlyToGrade.Visibility = grades ? Visibility.Visible : Visibility.Collapsed;
+        Students.IsHitTestVisible = !busy;
+        OpenButton.IsEnabled = !busy && (!grades || Student != null);
+        SubmitButton.Visibility = grades ? Visibility.Collapsed : Visibility.Visible;
+        LatestButton.Visibility = here && !grades ? Visibility.Visible : Visibility.Collapsed;
         LatestButton.IsEnabled = !busy;
-        TestsButton.Visibility = assignment?.HasTests == true ? Visibility.Visible : Visibility.Collapsed;
+        TestsButton.Visibility = assignment?.HasTests == true && !grades ? Visibility.Visible : Visibility.Collapsed;
         TestsButton.IsEnabled = !busy && here;
-        CommentsButton.Visibility = assignment?.Comments > 0 ? Visibility.Visible : Visibility.Collapsed;
+        CommentsButton.Visibility = assignment?.Comments > 0 && !grades ? Visibility.Visible : Visibility.Collapsed;
         CommentsButton.IsEnabled = !busy;
         SubmitButton.IsEnabled = !busy && here && assignment?.CanSubmit == true;
     }
@@ -201,7 +217,12 @@ public partial class AssignmentsControl : UserControl
         ShowButtons();
         Intro.Text = "";
         var mine = ++request;
-        if (Current is { } account && Selected is { } assignment)
+        Students.ItemsSource = null;
+        if (Current is { } teacher && Selected is { CanGrade: true } graded)
+        {
+            ThreadHelper.JoinableTaskFactory.RunAsync(() => ShowStudentsAsync(teacher, graded, mine)).FileAndForget("codelab/students");
+        }
+        else if (Current is { } account && Selected is { } assignment)
         {
             ThreadHelper.JoinableTaskFactory.RunAsync(async () =>
             {
@@ -223,10 +244,48 @@ public partial class AssignmentsControl : UserControl
         }
     }
 
+    private async Task ShowStudentsAsync(Account account, Assignment assignment, int mine)
+    {
+        var problem = "";
+        IReadOnlyList<Submission> submissions = Array.Empty<Submission>();
+        try
+        {
+            submissions = await Client(account).ListSubmissionsAsync(assignment.CmId);
+        }
+        catch (CodeLabException e)
+        {
+            problem = e.Message;
+        }
+        await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
+        if (mine != request)
+        {
+            return;
+        }
+        var items = submissions.Select(s => new SubmissionItem(s)).ToList();
+        Students.ItemsSource = new ListCollectionView(items)
+        {
+            Filter = item => OnlyToGrade.IsChecked != true || ((SubmissionItem)item).Submission.ToGrade,
+        };
+        Students.SelectedItem = items.FirstOrDefault(i => i.Submission.UserId == student);
+        if (problem.Length > 0 || items.Count == 0)
+        {
+            Status.Text = problem.Length > 0 ? problem : Strings.Get("NoSubmissions");
+        }
+        ShowButtons();
+    }
+
+    private void OnStudentSelected(object sender, SelectionChangedEventArgs e)
+    {
+        student = Student?.UserId ?? student;
+        ShowButtons();
+    }
+
+    private void OnOnlyToGrade(object sender, RoutedEventArgs e) => (Students.ItemsSource as ICollectionView)?.Refresh();
+
     private void OnDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
         ThreadHelper.ThrowIfNotOnUIThread();
-        if (Selected != null && (e.OriginalSource as FrameworkElement)?.DataContext is AssignmentItem)
+        if (Selected != null && (e.OriginalSource as FrameworkElement)?.DataContext is AssignmentItem or SubmissionItem)
         {
             Open(false);
         }
@@ -250,6 +309,14 @@ public partial class AssignmentsControl : UserControl
         ThreadHelper.ThrowIfNotOnUIThread();
         if (Current is not { } account || Selected is not { } assignment)
         {
+            return;
+        }
+        if (assignment.CanGrade)
+        {
+            if (Student is { } chosen)
+            {
+                Run(() => OpenStudentAsync(account, assignment, chosen));
+            }
             return;
         }
         Run(async () =>
@@ -282,6 +349,39 @@ public partial class AssignmentsControl : UserControl
             StudioProjects.Open(path, MainFile(folder));
             Status.Text = backup.Length > 0 ? Strings.Get("OpenLatestDone", backup) : "";
         });
+    }
+
+    /// <summary>
+    /// Open the project of a student. What the teacher changed in it stays until the student saves a new one, and then it is in a
+    /// folder beside.
+    /// </summary>
+    private async Task OpenStudentAsync(Account account, Assignment assignment, Submission chosen)
+    {
+        await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
+        if (!warned && !Ask(Strings.Get("OpenStudentAsk")))
+        {
+            return;
+        }
+        warned = true;
+        var submission = await Client(account).GetSubmissionAsync(assignment.CmId, chosen.UserId);
+        await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
+        var folder = ProjectScaffolder.FindSubmission(ProjectScaffolder.DefaultRoot, account, assignment.CmId, chosen.UserId);
+        var backup = "";
+        if (folder != null)
+        {
+            if (ProjectManifest.Read(folder)?.LastModified == submission.LastModified)
+            {
+                StudioProjects.Open(ProjectScaffolder.Existing(folder), MainFile(folder));
+                return;
+            }
+            StudioProjects.SaveAll();
+            StudioProjects.CloseIfIn(folder);
+            backup = ProjectScaffolder.BackUp(folder, DateTime.Now);
+        }
+        folder ??= ProjectScaffolder.FolderForSubmission(ProjectScaffolder.DefaultRoot, account, submission);
+        var path = ProjectScaffolder.WriteSubmission(folder, account, submission, DotNetSdk.FrameworkFor(StudioProjects.Major));
+        StudioProjects.Open(path, MainFile(folder));
+        Status.Text = backup.Length > 0 ? Strings.Get("StudentAgain", backup) : "";
     }
 
     /// <summary>The comments are for the project that is open, so open the one of this assignment first.</summary>
@@ -396,7 +496,8 @@ public partial class AssignmentsControl : UserControl
     {
         if (Current is { } account && Selected is { } assignment)
         {
-            Process.Start(new ProcessStartInfo($"{account.Site}/mod/assign/view.php?id={assignment.CmId}") { UseShellExecute = true });
+            var student = assignment.CanGrade && Student != null ? $"&action=grader&userid={Student.UserId}" : "";
+            Process.Start(new ProcessStartInfo($"{account.Site}/mod/assign/view.php?id={assignment.CmId}{student}") { UseShellExecute = true });
         }
     }
 

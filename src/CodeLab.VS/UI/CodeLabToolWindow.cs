@@ -34,6 +34,10 @@ public sealed class CodeLabToolWindow : ToolWindowPane
         ThreadHelper.ThrowIfNotOnUIThread();
         base.Initialize();
         comments = new TeacherComments(this, store);
+        if (Package is CodeLabPackage package)
+        {
+            package.Comments = comments;
+        }
         ShowIn(Language.Load(Language.DefaultPath));
     }
 

@@ -47,6 +47,9 @@ public static class ProjectRules
         "global.json", "packages.config",
     };
 
+    // Visual Studio installs the packages these name when a folder is opened, and a package can run a program then.
+    private static readonly string[] InstallingNames = { "package.json", "bower.json", "libman.json" };
+
     private static readonly string[] SkippedFolders =
         { "bin", "obj", "out", "target", "packages", "node_modules", "__pycache__", "venv", "env", "TestResults", "x64", "ARM64", "Debug", "Release" };
 
@@ -66,6 +69,9 @@ public static class ProjectRules
         fileName.StartsWith(".", StringComparison.Ordinal)
         || SkippedNames.Contains(fileName, StringComparer.OrdinalIgnoreCase)
         || SkippedExtensions.Contains(Path.GetExtension(fileName), StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Whether opening a folder with this file can already run something, so a teacher does not get it from a student.</summary>
+    public static bool RunsWhenOpened(string fileName) => InstallingNames.Contains(fileName, StringComparer.OrdinalIgnoreCase);
 
     public static bool IsSkippedFolder(string folderName) =>
         folderName.StartsWith(".", StringComparison.Ordinal) || SkippedFolders.Contains(folderName, StringComparer.OrdinalIgnoreCase);

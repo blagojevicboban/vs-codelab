@@ -45,6 +45,12 @@ public class Assignment
     [JsonProperty("teststotal")] public int TestsTotal { get; set; }
     [JsonProperty("grade")] public string Grade { get; set; } = "";
     [JsonProperty("comments")] public int Comments { get; set; }
+
+    /// <summary>The user is a teacher who grades the projects of this assignment.</summary>
+    [JsonProperty("cangrade")] public bool CanGrade { get; set; }
+
+    /// <summary>Projects that wait for a grade, for a teacher.</summary>
+    [JsonProperty("tograde")] public int ToGrade { get; set; }
 }
 
 /// <summary>An assignment with its description, limits and files.</summary>
@@ -87,6 +93,38 @@ public sealed class TeacherComment
     [JsonProperty("comment")] public string Text { get; set; } = "";
     [JsonProperty("teacher")] public string Teacher { get; set; } = "";
     [JsonProperty("time")] public string Time { get; set; } = "";
+}
+
+/// <summary>The saved project of a student in the list of a teacher.</summary>
+public sealed class Submission
+{
+    [JsonProperty("userid")] public int UserId { get; set; }
+
+    /// <summary>The name, or the number of the participant when Moodle hides the names.</summary>
+    [JsonProperty("fullname")] public string FullName { get; set; } = "";
+    [JsonProperty("status")] public string Status { get; set; } = "";
+    [JsonProperty("lastmodified")] public long LastModified { get; set; }
+    [JsonProperty("testspassed")] public int TestsPassed { get; set; }
+    [JsonProperty("teststotal")] public int TestsTotal { get; set; }
+    [JsonProperty("grade")] public string Grade { get; set; } = "";
+    [JsonProperty("tograde")] public bool ToGrade { get; set; }
+    [JsonProperty("comments")] public int Comments { get; set; }
+}
+
+/// <summary>The project of a student with its files and comments, for a teacher.</summary>
+public sealed class SubmissionDetails
+{
+    [JsonProperty("cmid")] public int CmId { get; set; }
+    [JsonProperty("name")] public string Name { get; set; } = "";
+    [JsonProperty("lang")] public string Lang { get; set; } = "";
+    [JsonProperty("desktop")] public bool Desktop { get; set; }
+    [JsonProperty("folders")] public bool Folders { get; set; }
+    [JsonProperty("maxfiles")] public int MaxFiles { get; set; }
+    [JsonProperty("userid")] public int UserId { get; set; }
+    [JsonProperty("fullname")] public string FullName { get; set; } = "";
+    [JsonProperty("lastmodified")] public long LastModified { get; set; }
+    [JsonProperty("files")] public List<ProjectFile> Files { get; set; } = new();
+    [JsonProperty("comments")] public List<TeacherComment> Comments { get; set; } = new();
 }
 
 /// <summary>Who the token belongs to.</summary>

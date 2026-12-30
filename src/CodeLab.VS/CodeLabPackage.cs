@@ -28,6 +28,9 @@ public sealed class CodeLabPackage : AsyncPackage
 
     private static readonly CommandID ShowWindow = new(new Guid("5f7ad2ce-0f6c-47a5-8a11-7c1f0f9f5e62"), 0x0100);
 
+    /// <summary>The comments, once the window was shown: the accounts are there.</summary>
+    internal TeacherComments? Comments { get; set; }
+
     protected override async Task InitializeAsync(CancellationToken cancel, IProgress<ServiceProgressData> progress)
     {
         await JoinableTaskFactory.SwitchToMainThreadAsync(cancel);
@@ -35,6 +38,7 @@ public sealed class CodeLabPackage : AsyncPackage
         {
             commands.AddCommand(new MenuCommand((_, _) => JoinableTaskFactory.RunAsync(
                 () => ShowToolWindowAsync(typeof(CodeLabToolWindow), 0, true, DisposalToken)).FileAndForget("codelab/show"), ShowWindow));
+            CommentCommands.Register(commands, () => Comments);
         }
     }
 }

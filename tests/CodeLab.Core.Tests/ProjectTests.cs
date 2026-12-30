@@ -161,6 +161,40 @@ public sealed class ProjectTests : IDisposable
         Assert.Equal("new", File.ReadAllText(Path.Combine(folder, "Program.cs")));
     }
 
+    [Fact]
+    public void ProjectOfAStudentIsApartFromTheOwnOne()
+    {
+        var submission = new SubmissionDetails
+        {
+            CmId = 7, Name = "Вежба 1", Lang = "csharp", Desktop = true, UserId = 31, FullName = "Петар Илић", LastModified = 50,
+            Files =
+            {
+                new ProjectFile("Program.cs", "x"), new ProjectFile("package.json", "{}"), new ProjectFile("Evil.csproj", "<Project />"),
+                new ProjectFile("../out.cs", "x"),
+            },
+        };
+        var assignment = WinForms(new ProjectFile("Program.cs", "mine"));
+        var folder = ProjectScaffolder.FolderForSubmission(root, Ana, submission);
+        Assert.Null(ProjectScaffolder.FindSubmission(root, Ana, 7, 31));
+        var solution = ProjectScaffolder.WriteSubmission(folder, Ana, submission, "net9.0");
+        Assert.Equal("Petar_Ilic.sln", Path.GetFileName(solution));
+        Assert.Equal(new[] { ".codelab.json", "Petar_Ilic.csproj", "Petar_Ilic.sln", "Program.cs" },
+            Directory.GetFiles(root, "*", SearchOption.AllDirectories).Select(Path.GetFileName).OrderBy(n => n, StringComparer.Ordinal));
+        Assert.Equal(folder, ProjectScaffolder.FindSubmission(root, Ana, 7, 31));
+        Assert.Null(ProjectScaffolder.FindSubmission(root, Ana, 7, 3));
+        Assert.Null(ProjectScaffolder.FindSubmission(root, new Account { Site = Ana.Site, UserId = 6 }, 7, 31));
+        Assert.Null(ProjectScaffolder.Find(root, Ana, assignment));
+
+        // A new name in Moodle does not make a second project in the folder.
+        submission.FullName = "Петар Петровић";
+        Assert.Equal(solution, ProjectScaffolder.WriteSubmission(folder, Ana, submission, "net9.0"));
+        Assert.Single(Directory.GetFiles(folder, "*.csproj"));
+
+        submission.Files.RemoveAt(0);
+        submission.Files.RemoveRange(1, 2);
+        Assert.Throws<CodeLabException>(() => ProjectScaffolder.WriteSubmission(folder, Ana, submission, "net9.0"));
+    }
+
     [Theory]
     [InlineData("8.0.400 9.0.100 11.0.101", 18, "net11.0")]
     [InlineData("8.0.400 9.0.100 11.0.101", 17, "net9.0")]

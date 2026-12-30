@@ -81,6 +81,37 @@ public sealed class MoodleClient
         return answer["comments"]?.ToObject<List<TeacherComment>>() ?? new List<TeacherComment>();
     }
 
+    /// <summary>The saved projects of the students, for a teacher.</summary>
+    public async Task<IReadOnlyList<Submission>> ListSubmissionsAsync(int cmId, CancellationToken cancel = default)
+    {
+        var answer = await CallAsync<JObject>(Prefix + "list_submissions", new() { ["cmid"] = cmId.ToString() }, cancel).ConfigureAwait(false);
+        return answer["submissions"]?.ToObject<List<Submission>>() ?? new List<Submission>();
+    }
+
+    public Task<SubmissionDetails> GetSubmissionAsync(int cmId, int studentId, CancellationToken cancel = default) =>
+        CallAsync<SubmissionDetails>(Prefix + "get_submission",
+            new() { ["cmid"] = cmId.ToString(), ["userid"] = studentId.ToString() }, cancel);
+
+    /// <param name="line">The line in the file Moodle has, from 1.</param>
+    /// <param name="lastModified">The project the line is from; Moodle refuses a line of an older one.</param>
+    public Task AddCommentAsync(int cmId, int studentId, string fileName, int line, string text, long lastModified,
+        CancellationToken cancel = default) =>
+        CallAsync<JObject>(Prefix + "add_comment", new()
+        {
+            ["cmid"] = cmId.ToString(),
+            ["userid"] = studentId.ToString(),
+            ["filename"] = fileName,
+            ["line"] = line.ToString(),
+            ["comment"] = text,
+            ["lastmodified"] = lastModified.ToString(),
+        }, cancel);
+
+    public Task DeleteCommentAsync(int cmId, int studentId, int commentId, CancellationToken cancel = default) =>
+        CallAsync<JObject>(Prefix + "delete_comment", new()
+        {
+            ["cmid"] = cmId.ToString(), ["userid"] = studentId.ToString(), ["commentid"] = commentId.ToString(),
+        }, cancel);
+
     public Task<TestResult> RunTestsAsync(int cmId, IEnumerable<ProjectFile> files, CancellationToken cancel = default) =>
         CallAsync<TestResult>(Prefix + "run_tests",
             new() { ["cmid"] = cmId.ToString(), ["files"] = JsonConvert.SerializeObject(files) }, cancel);

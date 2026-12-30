@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 (in development)
+
+- For a teacher: the list of the saved projects of the students, with a filter for those that wait for a grade; a project opens
+  with one click and runs with F5.
+- Comments on the lines of the project of a student from the menu of the code, also when the teacher changed the code here.
+- A project keeps its name in the folder after the assignment gets another one in Moodle.
+
 ## 0.2.0 (in development)
 
 - The comments of the teacher are in the Error List when the project is open; a double click goes to the line, also after the

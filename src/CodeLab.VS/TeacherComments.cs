@@ -20,8 +20,40 @@ using Microsoft.VisualStudio.TextManager.Interop;
 
 namespace CodeLab.VS;
 
+/// <summary>The project that is open, with the comments on it and the files they were written on.</summary>
+internal sealed class CommentedProject(
+    string folder, ProjectManifest manifest, Account account, IReadOnlyList<TeacherComment> comments, IReadOnlyList<ProjectFile> files)
+{
+    public string Folder { get; } = folder;
+
+    public ProjectManifest Manifest { get; } = manifest;
+
+    public Account Account { get; } = account;
+
+    public IReadOnlyList<TeacherComment> Comments { get; } = comments;
+
+    public IReadOnlyList<ProjectFile> Files { get; } = files;
+}
+
+/// <summary>The cursor in a file of the project of a student: the text and the line are those of the editor.</summary>
+internal sealed class CommentPlace(
+    CommentedProject project, string fileName, string text, int line, IReadOnlyList<TeacherComment> comments)
+{
+    public CommentedProject Project { get; } = project;
+
+    public string FileName { get; } = fileName;
+
+    public string Text { get; } = text;
+
+    public int Line { get; } = line;
+
+    /// <summary>The comments on this line.</summary>
+    public IReadOnlyList<TeacherComment> Comments { get; } = comments;
+}
+
 /// <summary>
-/// The comments of the teacher in the Error List, for the project that is open. A double click goes to the line.
+/// The comments of the teacher in the Error List, for the project that is open: that of the user, or the one of a student that a
+/// teacher opened. A double click goes to the line.
 /// </summary>
 public sealed class TeacherComments : IDisposable
 {
@@ -31,6 +63,8 @@ public sealed class TeacherComments : IDisposable
 
     // Comments that arrive after another project was opened are not shown.
     private int request;
+
+    private CommentedProject? opened;
 
     public TeacherComments(IServiceProvider services, AccountStore store)
     {
@@ -60,20 +94,32 @@ public sealed class TeacherComments : IDisposable
         var mine = ++request;
         var folder = StudioProjects.OpenedFolder();
         var manifest = folder == null ? null : ProjectManifest.Read(folder);
-        var account = manifest == null ? null : store.Accounts.FirstOrDefault(a => manifest.IsOf(a, manifest.CmId));
+        var account = manifest == null ? null : store.Accounts.FirstOrDefault(manifest.IsBy);
         if (folder == null || manifest == null || account == null)
         {
+            opened = null;
             list.Tasks.Clear();
             return 0;
         }
         var client = new MoodleClient(account.Site, account.Token);
-        var comments = await client.MyCommentsAsync(manifest.CmId);
-        var files = comments.Count > 0 ? (await client.GetAssignmentAsync(manifest.CmId)).Files : new List<ProjectFile>();
+        IReadOnlyList<TeacherComment> comments;
+        IReadOnlyList<ProjectFile> files;
+        if (manifest.StudentId > 0)
+        {
+            var submission = await client.GetSubmissionAsync(manifest.CmId, manifest.StudentId);
+            (comments, files) = (submission.Comments, submission.Files);
+        }
+        else
+        {
+            comments = await client.MyCommentsAsync(manifest.CmId);
+            files = comments.Count > 0 ? (await client.GetAssignmentAsync(manifest.CmId)).Files : new List<ProjectFile>();
+        }
         await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
         if (mine != request)
         {
             return 0;
         }
+        opened = new CommentedProject(folder, manifest, account, comments, files);
         list.SuspendRefresh();
         try
         {
@@ -89,6 +135,47 @@ public sealed class TeacherComments : IDisposable
         }
         return comments.Count;
     }
+
+    /// <summary>Where a teacher would comment now, or null when the code in front is not of a student.</summary>
+    internal CommentPlace? PlaceAtCaret()
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        if (opened is not { Manifest.StudentId: > 0 } project || StudioProjects.Caret() is not { } caret
+            || !caret.Path.StartsWith(project.Folder + "\\", StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+        var typed = caret.Path.Substring(project.Folder.Length + 1).Replace('\\', '/');
+        // Windows does not care for the case of the letters, Moodle does.
+        var file = project.Files.FirstOrDefault(f => string.Equals(f.Name, typed, StringComparison.OrdinalIgnoreCase));
+        var here = project.Comments.Where(c => file != null && c.FileName == file.Name
+            && LineMap.Find(file.Text, c.Line, caret.Text) == caret.Line).ToList();
+        return new CommentPlace(project, file?.Name ?? typed, caret.Text, caret.Line, here);
+    }
+
+    /// <summary>The project of the student as Moodle has it now.</summary>
+    internal Task<SubmissionDetails> ReadAsync(CommentPlace place) =>
+        Client(place).GetSubmissionAsync(place.Project.Manifest.CmId, place.Project.Manifest.StudentId);
+
+    /// <param name="line">The line in the file Moodle has.</param>
+    internal async Task AddAsync(CommentPlace place, int line, string text)
+    {
+        var manifest = place.Project.Manifest;
+        await Client(place).AddCommentAsync(manifest.CmId, manifest.StudentId, place.FileName, line, text, manifest.LastModified);
+        await LoadAsync();
+    }
+
+    internal async Task DeleteAsync(CommentPlace place)
+    {
+        var manifest = place.Project.Manifest;
+        foreach (var comment in place.Comments)
+        {
+            await Client(place).DeleteCommentAsync(manifest.CmId, manifest.StudentId, comment.Id);
+        }
+        await LoadAsync();
+    }
+
+    private static MoodleClient Client(CommentPlace place) => new(place.Project.Account.Site, place.Project.Account.Token);
 
     /// <summary>Bring the Error List to the front, with the messages, which are often turned off there.</summary>
     public void Show()
@@ -170,6 +257,7 @@ public sealed class TeacherComments : IDisposable
     private void OnClosed(object sender, EventArgs e)
     {
         request++;
+        opened = null;
         list.Tasks.Clear();
     }
 }

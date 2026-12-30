@@ -72,6 +72,24 @@ internal static class StudioProjects
         ((DTE2)Dte).ToolWindows.ErrorList.ShowMessages = true;
     }
 
+    /// <summary>The file in the editor, its text and the line of the cursor, or null when there is no code in front.</summary>
+    public static (string Path, string Text, int Line)? Caret()
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        var document = Dte.ActiveDocument;
+        if (document?.Object("TextDocument") is not TextDocument text)
+        {
+            return null;
+        }
+        return (document.FullName, text.StartPoint.CreateEditPoint().GetText(text.EndPoint), text.Selection.TopPoint.Line);
+    }
+
+    public static void Say(string text)
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        Dte.StatusBar.Text = text;
+    }
+
     /// <summary>Close the solution when it is in this folder, so that its files can be replaced.</summary>
     public static void CloseIfIn(string folder)
     {

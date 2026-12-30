@@ -29,8 +29,15 @@ public sealed class ProjectManifest
     /// <summary>The time of the submission the files here were made from, 0 when there was none.</summary>
     [JsonProperty("lastmodified")] public long LastModified { get; set; }
 
-    public bool IsOf(Account account, int cmId) =>
-        CmId == cmId && UserId == account.UserId && string.Equals(Site, account.Site, StringComparison.OrdinalIgnoreCase);
+    /// <summary>The student whose project a teacher opened here, 0 when the project is of the user.</summary>
+    [JsonProperty("studentid")] public int StudentId { get; set; }
+
+    /// <summary>Whether this user made the folder.</summary>
+    public bool IsBy(Account account) =>
+        UserId == account.UserId && string.Equals(Site, account.Site, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Whether this is the project of this user, or of a student of this user, for an assignment.</summary>
+    public bool IsOf(Account account, int cmId, int studentId = 0) => IsBy(account) && CmId == cmId && StudentId == studentId;
 
     public static ProjectManifest? Read(string folder)
     {

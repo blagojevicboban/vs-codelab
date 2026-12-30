@@ -22,9 +22,9 @@
       <Button Content="{ui:Text Cancel}" IsCancel="True" />
     </StackPanel>
     <StackPanel DockPanel.Dock="Bottom">
-      <CheckBox x:Name="FinalBox" Content="{ui:Text Final}" Margin="0,12,0,0" Click="OnChoice" />
+      <CheckBox x:Name="FinalBox" Content="{ui:Text Final}" Margin="0,12,0,0" Checked="OnChoice" Unchecked="OnChoice" />
       <TextBlock x:Name="Statement" TextWrapping="Wrap" Margin="0,12,0,0" />
-      <CheckBox x:Name="AcceptBox" Content="{ui:Text Accept}" Margin="0,6,0,0" Click="OnChoice" />
+      <CheckBox x:Name="AcceptBox" Content="{ui:Text Accept}" Margin="0,6,0,0" Checked="OnChoice" Unchecked="OnChoice" />
     </StackPanel>
     <TextBlock x:Name="AssignmentName" DockPanel.Dock="Top" FontWeight="Bold" TextWrapping="Wrap" Margin="0,0,0,8" />
     <ScrollViewer VerticalScrollBarVisibility="Auto">

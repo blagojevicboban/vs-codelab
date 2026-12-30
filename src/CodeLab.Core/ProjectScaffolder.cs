@@ -24,6 +24,9 @@ public static class ProjectScaffolder
 
     private const string CppKind = "{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}";
 
+    /// <summary>The folder of the projects of students, beside those of the courses.</summary>
+    private const string GradingFolder = "grading";
+
     private static readonly UTF8Encoding Utf8 = new(false);
 
     public static string DefaultRoot =>
@@ -69,6 +72,50 @@ public static class ProjectScaffolder
             .FirstOrDefault(folder => ProjectManifest.Read(folder)?.IsOf(account, assignment.CmId) == true);
     }
 
+    /// <summary>The folder for the project of a student that a teacher opens. The names are short, since a build adds to the path.</summary>
+    public static string FolderForSubmission(string root, Account teacher, SubmissionDetails submission) => Path.Combine(root,
+        SafeName(new Uri(teacher.Site).Host, 40), SafeName(teacher.FullName, 40) + "_" + teacher.UserId, GradingFolder,
+        SafeName(submission.Name, 24) + "_" + submission.CmId, SafeName(submission.FullName, 24) + "_" + submission.UserId);
+
+    /// <summary>The folder where a teacher has the project of a student, or null.</summary>
+    public static string? FindSubmission(string root, Account teacher, int cmId, int studentId)
+    {
+        var site = Path.Combine(root, SafeName(new Uri(teacher.Site).Host, 40));
+        if (!Directory.Exists(site))
+        {
+            return null;
+        }
+        return Directory.GetDirectories(site, "*_" + teacher.UserId).Select(user => Path.Combine(user, GradingFolder))
+            .Where(Directory.Exists).SelectMany(grading => Directory.GetDirectories(grading, "*_" + cmId))
+            .SelectMany(assignment => Directory.GetDirectories(assignment, "*_" + studentId))
+            .FirstOrDefault(folder => ProjectManifest.Read(folder)?.IsOf(teacher, cmId, studentId) == true);
+    }
+
+    /// <summary>
+    /// Write the project of a student for a teacher. It gets the name of the student, which Visual Studio shows in its title.
+    /// </summary>
+    /// <returns>What Visual Studio opens.</returns>
+    public static string WriteSubmission(string folder, Account teacher, SubmissionDetails submission, string framework)
+    {
+        var files = submission.Files.Where(f => !ProjectRules.RunsWhenOpened(Path.GetFileName(f.Name))).ToList();
+        if (files.Count == 0)
+        {
+            throw new CodeLabException(Strings.Get("NoStudentFiles"));
+        }
+        var details = new AssignmentDetails
+        {
+            CmId = submission.CmId,
+            Name = submission.FullName,
+            Lang = submission.Lang,
+            Desktop = submission.Desktop,
+            Folders = submission.Folders,
+            MaxFiles = submission.MaxFiles,
+            LastModified = submission.LastModified,
+            Files = files,
+        };
+        return Write(folder, teacher, details, framework, submission.UserId);
+    }
+
     /// <summary>Move the files that are there now into a new folder beside, so that nothing of the student is lost.</summary>
     /// <returns>The folder with the old files.</returns>
     public static string BackUp(string folder, DateTime now)
@@ -87,8 +134,10 @@ public static class ProjectScaffolder
     /// <param name="account">Whose project it is.</param>
     /// <param name="assignment">The assignment with its files.</param>
     /// <param name="framework">The framework of a C# project, see DotNetSdk.</param>
+    /// <param name="studentId">The student whose project a teacher opens, 0 for the project of the user.</param>
     /// <returns>What Visual Studio opens: a solution, or the folder when there is no kind of project for the language.</returns>
-    public static string Write(string folder, Account account, AssignmentDetails assignment, string framework)
+    public static string Write(string folder, Account account, AssignmentDetails assignment, string framework,
+        int studentId = 0)
     {
         var files = (assignment.Files.Count > 0 ? assignment.Files : assignment.Starter)
             .Where(f => ProjectRules.IsValid(f.Name, true, true) && !ProjectRules.IsSkippedFile(Path.GetFileName(f.Name))).ToList();
@@ -114,9 +163,12 @@ public static class ProjectScaffolder
             MaxFiles = assignment.MaxFiles,
             MainFile = files[0].Name,
             LastModified = assignment.LastModified,
+            StudentId = studentId,
         }.Write(folder);
 
-        var name = SafeName(assignment.Name, 40);
+        // After a new name in Moodle the project here keeps the old one: two projects in one folder do not build.
+        var solution = Directory.GetFiles(folder, "*.sln").FirstOrDefault();
+        var name = solution == null ? SafeName(assignment.Name, 40) : Path.GetFileNameWithoutExtension(solution);
         switch (assignment.Lang)
         {
             case "csharp":

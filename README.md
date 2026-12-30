@@ -3,7 +3,7 @@
 An extension for **Visual Studio 2022 and 2026** that opens, tests and submits the CodeLab assignments of a Moodle site, also
 desktop projects in C# (WinForms), which cannot run in a browser.
 
-> Status: **0.2.0, in development**. Not on the Visual Studio Marketplace yet. It needs a version of
+> Status: **0.3.0, in development**. Not on the Visual Studio Marketplace yet. It needs a version of
 > [assignsubmission_codelab](https://github.com/blagojevicboban/moodle-assignsubmission_codelab) newer than 0.12.0, with
 > *Visual Studio* turned on by the administrator and *Allow Visual Studio* by the teacher.
 
@@ -16,6 +16,21 @@ desktop projects in C# (WinForms), which cannot run in a browser.
 3. **Run Moodle tests**, when the assignment has them, and **Submit to Moodle**. You see the list of files before they are sent.
 4. After the teacher grades the project, the comments on its lines are in the **Error List** as messages. **Show comments** brings
    it up; a double click goes to the line.
+
+### For a teacher
+
+An assignment where you grade shows the students who saved a project, with the state, the grade and the tests. **Open project**
+(or a double click) downloads the files of the student and opens them; F5 runs the program. What you change there stays on your
+computer.
+
+- A right click on a line of the code, **CodeLab: Comment on this line...**, writes a comment that is saved in Moodle on that line
+  of the file the student sent. The student reads it after the grade is released, in Moodle and in the Error List.
+- The comments that are there already are in the Error List; a right click on their line can delete them.
+- When the student saves the project again, **Open project** downloads the new one and keeps your copy in the folder beside.
+- **Open in Moodle** goes to the grade of the chosen student. The grade is given there. Projects of groups are only in Moodle.
+
+The program of a student runs with your rights, as any other program: look at the code before you run it or open its form in the
+designer.
 
 Visual Studio has no Serbian, but this window has: choose the language at the bottom. *Automatic* takes Serbian when the regional
 format of Windows is Serbian.
@@ -41,7 +56,9 @@ the Windows user who runs it.
 - The token stays in memory. With *Keep me connected* it is also saved, encrypted for the Windows user (DPAPI). Do not use that
   on a computer where students share a Windows account.
 - Only HTTPS, except for `localhost`. Redirects are not followed, so the token goes to no other address.
-- Project files of MSBuild and NuGet that come from Moodle are never written to the disk: the extension makes its own.
+- Project files of MSBuild and NuGet that come from Moodle are never written to the disk: the extension makes its own. A teacher
+  also does not get files such as `package.json` from a student, since Visual Studio can install packages as soon as it sees them.
+- The projects a teacher opens stay in `CodeLab` in the user folder of the teacher until they are deleted there.
 
 ## Build
 
