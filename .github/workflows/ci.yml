@@ -1,0 +1,21 @@
+name: CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: microsoft/setup-msbuild@v2
+      - name: Tests
+        run: dotnet test tests/CodeLab.Core.Tests
+      - name: Build the extension
+        run: msbuild src/CodeLab.VS/CodeLab.VS.csproj -restore -p:Configuration=Release -v:m
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vsix
+          path: src/CodeLab.VS/bin/Release/CodeLab.VS.vsix

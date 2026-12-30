@@ -1,0 +1,50 @@
+// This file is part of CodeLab for Visual Studio.
+//
+// CodeLab for Visual Studio is free software: you can redistribute it and/or modify it under the terms of the GNU General
+// Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any
+// later version. It is distributed WITHOUT ANY WARRANTY; see <http://www.gnu.org/licenses/>.
+//
+// Copyright 2026 Boban Blagojević
+
+using System;
+using System.IO;
+using Newtonsoft.Json;
+
+namespace CodeLab.Core;
+
+/// <summary>The file .codelab.json in the folder of a project: which assignment and which user it belongs to.</summary>
+public sealed class ProjectManifest
+{
+    public const string FileName = ".codelab.json";
+
+    [JsonProperty("site")] public string Site { get; set; } = "";
+    [JsonProperty("userid")] public int UserId { get; set; }
+    [JsonProperty("cmid")] public int CmId { get; set; }
+    [JsonProperty("lang")] public string Lang { get; set; } = "";
+    [JsonProperty("desktop")] public bool Desktop { get; set; }
+    [JsonProperty("folders")] public bool Folders { get; set; }
+    [JsonProperty("maxfiles")] public int MaxFiles { get; set; }
+    [JsonProperty("mainfile")] public string MainFile { get; set; } = "";
+
+    /// <summary>The time of the submission the files here were made from, 0 when there was none.</summary>
+    [JsonProperty("lastmodified")] public long LastModified { get; set; }
+
+    public bool IsOf(Account account, int cmId) =>
+        CmId == cmId && UserId == account.UserId && string.Equals(Site, account.Site, StringComparison.OrdinalIgnoreCase);
+
+    public static ProjectManifest? Read(string folder)
+    {
+        try
+        {
+            var path = Path.Combine(folder, FileName);
+            return File.Exists(path) ? JsonConvert.DeserializeObject<ProjectManifest>(File.ReadAllText(path)) : null;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException)
+        {
+            return null;
+        }
+    }
+
+    public void Write(string folder) =>
+        File.WriteAllText(Path.Combine(folder, FileName), JsonConvert.SerializeObject(this, Formatting.Indented));
+}

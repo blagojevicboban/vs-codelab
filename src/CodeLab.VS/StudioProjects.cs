@@ -1,0 +1,67 @@
+// This file is part of CodeLab for Visual Studio.
+//
+// CodeLab for Visual Studio is free software: you can redistribute it and/or modify it under the terms of the GNU General
+// Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any
+// later version. It is distributed WITHOUT ANY WARRANTY; see <http://www.gnu.org/licenses/>.
+//
+// Copyright 2026 Boban Blagojević
+
+using System;
+using System.IO;
+using EnvDTE;
+using Microsoft.VisualStudio.Shell;
+
+namespace CodeLab.VS;
+
+/// <summary>What the extension asks of Visual Studio itself: open and close projects, save files.</summary>
+internal static class StudioProjects
+{
+    private static DTE Dte
+    {
+        get
+        {
+            ThreadHelper.ThrowIfNotOnUIThread();
+            return (DTE)Package.GetGlobalService(typeof(DTE)) ?? throw new InvalidOperationException("DTE");
+        }
+    }
+
+    /// <summary>17 for Visual Studio 2022, 18 for 2026.</summary>
+    public static int Major
+    {
+        get
+        {
+            ThreadHelper.ThrowIfNotOnUIThread();
+            return int.TryParse(Dte.Version.Split('.')[0], out var major) ? major : 17;
+        }
+    }
+
+    /// <summary>
+    /// Open a solution or a folder, and the main program in the editor. Visual Studio asks about files that are not saved.
+    /// </summary>
+    public static void Open(string path, string mainFile)
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        Dte.ExecuteCommand(Directory.Exists(path) ? "File.OpenFolder" : "File.OpenProject", "\"" + path + "\"");
+        if (File.Exists(mainFile))
+        {
+            Dte.ItemOperations.OpenFile(mainFile);
+        }
+    }
+
+    public static void SaveAll()
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        Dte.ExecuteCommand("File.SaveAll");
+    }
+
+    /// <summary>Close the solution when it is in this folder, so that its files can be replaced.</summary>
+    public static void CloseIfIn(string folder)
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        var open = Dte.Solution?.FullName;
+        if (!string.IsNullOrEmpty(open) && (open + "\\").StartsWith(folder + "\\", StringComparison.OrdinalIgnoreCase))
+        {
+            Dte.Solution!.Close(true);
+        }
+    }
+}

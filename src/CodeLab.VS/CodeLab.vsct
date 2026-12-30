@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CommandTable xmlns="http://schemas.microsoft.com/VisualStudio/2005-10-18/CommandTable">
+  <Extern href="stdidcmd.h" />
+  <Extern href="vsshlids.h" />
+  <Include href="KnownImageIds.vsct" />
+  <Commands package="guidPackage">
+    <Buttons>
+      <Button guid="guidCommands" id="ShowWindow" priority="0x0100" type="Button">
+        <Parent guid="guidSHLMainMenu" id="IDG_VS_WNDO_OTRWNDWS1" />
+        <Icon guid="ImageCatalogGuid" id="CodeDefinitionWindow" />
+        <CommandFlag>IconIsMoniker</CommandFlag>
+        <Strings>
+          <ButtonText>CodeLab</ButtonText>
+          <LocCanonicalName>.View.CodeLab</LocCanonicalName>
+        </Strings>
+      </Button>
+    </Buttons>
+  </Commands>
+  <Symbols>
+    <GuidSymbol name="guidPackage" value="{b0c7a6a1-3d1e-4f0f-9d6d-2d8a7b8f3c51}" />
+    <GuidSymbol name="guidCommands" value="{5f7ad2ce-0f6c-47a5-8a11-7c1f0f9f5e62}">
+      <IDSymbol name="ShowWindow" value="0x0100" />
+    </GuidSymbol>
+  </Symbols>
+</CommandTable>

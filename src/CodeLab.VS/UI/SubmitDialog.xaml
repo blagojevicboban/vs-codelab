@@ -1,0 +1,40 @@
+<platform:DialogWindow x:Class="CodeLab.VS.UI.SubmitDialog"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:CodeLab.VS.UI"
+             xmlns:shell="clr-namespace:Microsoft.VisualStudio.Shell;assembly=Microsoft.VisualStudio.Shell.15.0"
+             xmlns:platform="clr-namespace:Microsoft.VisualStudio.PlatformUI;assembly=Microsoft.VisualStudio.Shell.15.0"
+             WindowStartupLocation="CenterOwner" ShowInTaskbar="False" HasMinimizeButton="False" HasMaximizeButton="False"
+             Background="{DynamicResource {x:Static platform:ThemedDialogColors.WindowPanelBrushKey}}"
+             Foreground="{DynamicResource {x:Static platform:ThemedDialogColors.WindowPanelTextBrushKey}}"
+             Title="{ui:Text Submit}" Width="520" Height="460" MinWidth="380" MinHeight="320" ResizeMode="CanResizeWithGrip">
+  <platform:DialogWindow.Resources>
+    <Style TargetType="Button" BasedOn="{StaticResource {x:Static shell:VsResourceKeys.ButtonStyleKey}}">
+      <Setter Property="Padding" Value="10,4" />
+      <Setter Property="Margin" Value="8,0,0,0" />
+    </Style>
+    <Style TargetType="TextBox" BasedOn="{StaticResource {x:Static shell:VsResourceKeys.TextBoxStyleKey}}" />
+    <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Static shell:VsResourceKeys.CheckBoxStyleKey}}" />
+  </platform:DialogWindow.Resources>
+  <DockPanel Margin="16">
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+      <Button x:Name="SubmitButton" Content="{ui:Text Submit}" IsDefault="True" Click="OnSubmit" />
+      <Button Content="{ui:Text Cancel}" IsCancel="True" />
+    </StackPanel>
+    <StackPanel DockPanel.Dock="Bottom">
+      <CheckBox x:Name="FinalBox" Content="{ui:Text Final}" Margin="0,12,0,0" Click="OnChoice" />
+      <TextBlock x:Name="Statement" TextWrapping="Wrap" Margin="0,12,0,0" />
+      <CheckBox x:Name="AcceptBox" Content="{ui:Text Accept}" Margin="0,6,0,0" Click="OnChoice" />
+    </StackPanel>
+    <TextBlock x:Name="AssignmentName" DockPanel.Dock="Top" FontWeight="Bold" TextWrapping="Wrap" Margin="0,0,0,8" />
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+      <StackPanel>
+        <TextBlock x:Name="Errors" TextWrapping="Wrap" FontWeight="Bold" Margin="0,0,0,8" />
+        <TextBlock Text="{ui:Text Files}" />
+        <TextBlock x:Name="Files" TextWrapping="Wrap" Margin="12,4,0,8" />
+        <TextBlock x:Name="SkippedLabel" Text="{ui:Text SkippedFiles}" />
+        <TextBlock x:Name="Skipped" TextWrapping="Wrap" Margin="12,4,0,0" />
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</platform:DialogWindow>
