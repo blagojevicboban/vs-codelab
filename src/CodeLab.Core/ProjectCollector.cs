@@ -28,6 +28,17 @@ public sealed class CollectedProject
     public List<string> Errors { get; } = new();
 
     public int TotalBytes => Files.Sum(f => Encoding.UTF8.GetByteCount(f.Text));
+
+    /// <summary>The same for the same names and texts, in the same order.</summary>
+    public string Fingerprint
+    {
+        get
+        {
+            using var sha = System.Security.Cryptography.SHA256.Create();
+            var text = Newtonsoft.Json.JsonConvert.SerializeObject(Files);
+            return Convert.ToBase64String(sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(text)));
+        }
+    }
 }
 
 /// <summary>Reads the project of a student from its folder, by the rules of Moodle.</summary>

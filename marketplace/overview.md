@@ -17,6 +17,8 @@ with F5.
 ## For students
 
 - **Your assignments in one window**, with the language, the state, the grade and the due date.
+- **One click from Moodle.** The button *Open in Visual Studio* on the page of the assignment opens the project here, and starts
+  Visual Studio when it does not run. Start Visual Studio once after you install the extension.
 - **A project that is ready to run.** C#, C and C++ assignments open as a solution; the other languages open as a folder.
 - **The tests of the assignment** run on your files before you submit, when the teacher has added them.
 - **Submit from Visual Studio.** You see the list of files before they are sent, and a newer submission in Moodle is never

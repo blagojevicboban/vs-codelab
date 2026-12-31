@@ -34,6 +34,21 @@ public class ConnectionTests
         Assert.Matches("^[A-Za-z0-9_-]{43}$", new Pkce().Challenge);
     }
 
+    [Fact]
+    public void FingerprintChangesWithTheCode()
+    {
+        static string Of(params ProjectFile[] files)
+        {
+            var project = new CollectedProject();
+            project.Files.AddRange(files);
+            return project.Fingerprint;
+        }
+        Assert.Equal(Of(new ProjectFile("a.cs", "1")), Of(new ProjectFile("a.cs", "1")));
+        Assert.NotEqual(Of(new ProjectFile("a.cs", "1")), Of(new ProjectFile("a.cs", "2")));
+        Assert.NotEqual(Of(new ProjectFile("a.cs", "1")), Of(new ProjectFile("b.cs", "1")));
+        Assert.NotEqual("", Of());
+    }
+
     [Theory]
     [InlineData("codelab-vs://open?site=https%3A%2F%2Fa.rs%2Fmoodle&cm=12&user=7", "https://a.rs/moodle")]
     [InlineData("codelab-vs://open/?site=http%3A%2F%2Flocalhost&cm=12&user=7", "http://localhost")]

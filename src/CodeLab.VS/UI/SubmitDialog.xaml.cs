@@ -22,7 +22,8 @@ public partial class SubmitDialog : DialogWindow
 
     private readonly bool good;
 
-    public SubmitDialog(AssignmentDetails assignment, CollectedProject project)
+    /// <param name="tested">Whether the tests of the assignment ran on these files.</param>
+    public SubmitDialog(AssignmentDetails assignment, CollectedProject project, bool tested)
     {
         this.assignment = assignment;
         good = project.Errors.Count == 0;
@@ -34,6 +35,7 @@ public partial class SubmitDialog : DialogWindow
             project.Files.Select(f => $"{f.Name} ({Math.Max(1, Encoding.UTF8.GetByteCount(f.Text) / 1024)} KB)"));
         Skipped.Text = string.Join(Environment.NewLine, project.Skipped);
         Skipped.Visibility = SkippedLabel.Visibility = project.Skipped.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        NotTested.Visibility = good && assignment.HasTests && !tested ? Visibility.Visible : Visibility.Collapsed;
         FinalBox.Visibility = assignment.Drafts ? Visibility.Visible : Visibility.Collapsed;
         Statement.Text = assignment.Statement;
         ShowChoice();

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011" xmlns:d="http://schemas.microsoft.com/developer/vsx-schema-design/2011">
   <Metadata>
-    <Identity Id="blagojevicboban.CodeLabForVisualStudio" Version="0.4.0" Language="en-US" Publisher="Boban Blagojevic" />
+    <Identity Id="blagojevicboban.CodeLabForVisualStudio" Version="0.4.1" Language="en-US" Publisher="Boban Blagojevic" />
     <DisplayName>CodeLab for Moodle</DisplayName>
     <Description xml:space="preserve">Open, test and submit the CodeLab assignments of a Moodle site in Visual Studio, also desktop projects in C# (WinForms).</Description>
     <MoreInfo>https://codelabedu.com/</MoreInfo>

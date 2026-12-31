@@ -499,13 +499,18 @@ public partial class AssignmentsControl : UserControl
         Run(async () =>
         {
             await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
-            var project = Collect(account, assignment).Project;
+            var (folder, manifest, project) = Collect(account, assignment);
             if (project.Errors.Count > 0)
             {
                 throw new CodeLabException(string.Join(Environment.NewLine, project.Errors));
             }
             var result = await Client(account).RunTestsAsync(assignment.CmId, project.Files);
             await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
+            if (result.Status == "done")
+            {
+                manifest.Tested = project.Fingerprint;
+                manifest.Write(folder);
+            }
             var text = result.Status switch
             {
                 "done" when result.Show => Strings.Get("TestsResult", result.Passed, result.Total) + " " + result.Message,
@@ -525,42 +530,58 @@ public partial class AssignmentsControl : UserControl
         }
         Run(async () =>
         {
-            var client = Client(account);
-            // The dates and the statement can have changed since the list was read.
-            var details = await client.GetAssignmentAsync(assignment.CmId);
-            await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
-            if (!details.CanSubmit)
+            try
             {
-                throw new CodeLabException(Strings.Get("NotHere"));
+                await SubmitAsync(account, assignment);
             }
-            var (folder, manifest, project) = Collect(account, assignment);
-            manifest.MaxFiles = details.MaxFiles;
-            var dialog = new SubmitDialog(details, project);
-            if (dialog.ShowModal() != true)
+            catch (Exception problem) when (!ErrorHandler.IsCriticalException(problem))
+            {
+                // The line at the bottom is easy to miss, and the student would think that the project is submitted.
+                await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
+                VsShellUtilities.ShowMessageBox(ServiceProvider.GlobalProvider, problem.Message, Strings.Get("NotSubmitted"),
+                    OLEMSGICON.OLEMSGICON_WARNING, OLEMSGBUTTON.OLEMSGBUTTON_OK, OLEMSGDEFBUTTON.OLEMSGDEFBUTTON_FIRST);
+                throw;
+            }
+        });
+    }
+
+    private async Task SubmitAsync(Account account, Assignment assignment)
+    {
+        var client = Client(account);
+        // The dates and the statement can have changed since the list was read.
+        var details = await client.GetAssignmentAsync(assignment.CmId);
+        await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
+        if (!details.CanSubmit)
+        {
+            throw new CodeLabException(Strings.Get("NotHere"));
+        }
+        var (folder, manifest, project) = Collect(account, assignment);
+        manifest.MaxFiles = details.MaxFiles;
+        var dialog = new SubmitDialog(details, project, manifest.Tested == project.Fingerprint);
+        if (dialog.ShowModal() != true)
+        {
+            return;
+        }
+        var from = manifest.LastModified;
+        if (details.LastModified > from)
+        {
+            if (!Ask(Strings.Get("Overwrite")))
             {
                 return;
             }
-            var from = manifest.LastModified;
-            if (details.LastModified > from)
-            {
-                if (!Ask(Strings.Get("Overwrite")))
-                {
-                    return;
-                }
-                from = details.LastModified;
-            }
-            var result = await client.SubmitAsync(assignment.CmId, project.Files, from, dialog.Final, dialog.Accepted);
-            await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
-            if (!result.Done)
-            {
-                throw new CodeLabException(result.Message);
-            }
-            manifest.LastModified = result.LastModified;
-            manifest.MainFile = project.Files[0].Name;
-            manifest.Write(folder);
-            await RefreshAsync(assignment.CmId);
-            Status.Text = Strings.Get(result.Status == "draft" ? "SavedDraft" : "SubmittedDone");
-        });
+            from = details.LastModified;
+        }
+        var result = await client.SubmitAsync(assignment.CmId, project.Files, from, dialog.Final, dialog.Accepted);
+        await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
+        if (!result.Done)
+        {
+            throw new CodeLabException(result.Message);
+        }
+        manifest.LastModified = result.LastModified;
+        manifest.MainFile = project.Files[0].Name;
+        manifest.Write(folder);
+        await RefreshAsync(assignment.CmId);
+        Status.Text = Strings.Get(result.Status == "draft" ? "SavedDraft" : "SubmittedDone");
     }
 
     private void OnOpenInMoodle(object sender, RoutedEventArgs e)

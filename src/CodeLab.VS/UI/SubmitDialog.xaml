@@ -22,6 +22,7 @@
       <Button Content="{ui:Text Cancel}" IsCancel="True" />
     </StackPanel>
     <StackPanel DockPanel.Dock="Bottom">
+      <TextBlock x:Name="NotTested" Text="{ui:Text NotTested}" TextWrapping="Wrap" FontWeight="Bold" Margin="0,12,0,0" />
       <CheckBox x:Name="FinalBox" Content="{ui:Text Final}" Margin="0,12,0,0" Checked="OnChoice" Unchecked="OnChoice" />
       <TextBlock x:Name="Statement" TextWrapping="Wrap" Margin="0,12,0,0" />
       <CheckBox x:Name="AcceptBox" Content="{ui:Text Accept}" Margin="0,6,0,0" Checked="OnChoice" Unchecked="OnChoice" />

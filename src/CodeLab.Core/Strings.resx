@@ -62,6 +62,8 @@
   <data name="NotConnected" xml:space="preserve"><value>Connect to Moodle to see your assignments.</value></data>
   <data name="NotDownloaded" xml:space="preserve"><value>Open the assignment first.</value></data>
   <data name="NotHere" xml:space="preserve"><value>This assignment cannot be submitted from Visual Studio now. Open it in Moodle.</value></data>
+  <data name="NotSubmitted" xml:space="preserve"><value>The project is not submitted</value></data>
+  <data name="NotTested" xml:space="preserve"><value>The Moodle tests have not been run on this version of the code.</value></data>
   <data name="OnlyToGrade" xml:space="preserve"><value>Only those to grade</value></data>
   <data name="Open" xml:space="preserve"><value>Open project</value></data>
   <data name="OpenInMoodle" xml:space="preserve"><value>Open in Moodle</value></data>

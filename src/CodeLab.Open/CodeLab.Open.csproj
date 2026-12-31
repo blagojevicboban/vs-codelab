@@ -9,7 +9,7 @@
     <RootNamespace>CodeLab.Open</RootNamespace>
     <AssemblyTitle>CodeLab for Visual Studio</AssemblyTitle>
     <Company>Boban Blagojević</Company>
-    <Version>0.4.0</Version>
+    <Version>0.4.1</Version>
     <DebugType>none</DebugType>
     <GenerateSupportedRuntime>false</GenerateSupportedRuntime>
   </PropertyGroup>

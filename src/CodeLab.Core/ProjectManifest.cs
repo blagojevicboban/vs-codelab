@@ -29,6 +29,9 @@ public sealed class ProjectManifest
     /// <summary>The time of the submission the files here were made from, 0 when there was none.</summary>
     [JsonProperty("lastmodified")] public long LastModified { get; set; }
 
+    /// <summary>The fingerprint of the files the Moodle tests ran on last, see CollectedProject.</summary>
+    [JsonProperty("tested")] public string Tested { get; set; } = "";
+
     /// <summary>The student whose project a teacher opened here, 0 when the project is of the user.</summary>
     [JsonProperty("studentid")] public int StudentId { get; set; }
 

@@ -1,10 +1,12 @@
 # Changelog
 
-## 0.4.0 (in development)
+## 0.4.1 (2026-12-31, preview on the Visual Studio Marketplace)
 
 - The button **Open in Visual Studio** on the page of an assignment in Moodle opens the project here, and starts Visual Studio when
   it does not run. A project that is on this computer already is not replaced. The site needs a version of
   assignsubmission_codelab that has the button.
+- When Moodle does not take a project, a message says so; until now it was only a line at the bottom of the window.
+- Before a project is submitted, a note says when the Moodle tests have not been run on this version of the code.
 
 ## 0.3.1 (2026-12-31, preview on the Visual Studio Marketplace)
 

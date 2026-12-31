@@ -62,6 +62,8 @@
   <data name="NotConnected" xml:space="preserve"><value>Poveži se sa Moodle-om da vidiš svoje zadatke.</value></data>
   <data name="NotDownloaded" xml:space="preserve"><value>Prvo otvori projekat ovog zadatka.</value></data>
   <data name="NotHere" xml:space="preserve"><value>Ovaj zadatak sada ne može da se preda iz Visual Studio-a. Otvori ga u Moodle-u.</value></data>
+  <data name="NotSubmitted" xml:space="preserve"><value>Projekat nije predat</value></data>
+  <data name="NotTested" xml:space="preserve"><value>Moodle testovi nisu pokrenuti na ovoj verziji koda.</value></data>
   <data name="OnlyToGrade" xml:space="preserve"><value>Samo za ocenjivanje</value></data>
   <data name="Open" xml:space="preserve"><value>Otvori projekat</value></data>
   <data name="OpenInMoodle" xml:space="preserve"><value>Otvori u Moodle-u</value></data>
