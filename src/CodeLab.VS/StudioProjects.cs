@@ -39,12 +39,37 @@ internal static class StudioProjects
     }
 
     /// <summary>
-    /// Open a solution or a folder, and the main program in the editor. Visual Studio asks about files that are not saved.
+    /// Open a solution or a folder, and the main program in the editor. Visual Studio asks about files that are not saved, and
+    /// nothing changes when the user cancels there.
     /// </summary>
     public static void Open(string path, string mainFile)
     {
         ThreadHelper.ThrowIfNotOnUIThread();
-        Dte.ExecuteCommand(Directory.Exists(path) ? "File.OpenFolder" : "File.OpenProject", "\"" + path + "\"");
+        var solution = (IVsSolution)(Package.GetGlobalService(typeof(SVsSolution)) ?? throw new InvalidOperationException("SVsSolution"));
+        var folder = Directory.Exists(path);
+        solution.GetSolutionInfo(out var openedFolder, out var openedFile, out _);
+        var already = string.Equals((folder ? openedFolder : openedFile)?.TrimEnd('\\'), path.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
+        if (!already)
+        {
+            // The command File.OpenProject does nothing, without an error, while another solution is open.
+            if (!string.IsNullOrEmpty(openedFolder))
+            {
+                var closed = solution.CloseSolutionElement((uint)__VSSLNSAVEOPTIONS.SLNSAVEOPT_PromptSave, null, 0);
+                if (closed is VSConstants.OLE_E_PROMPTSAVECANCELLED or VSConstants.E_ABORT)
+                {
+                    return;
+                }
+                ErrorHandler.ThrowOnFailure(closed);
+            }
+            if (folder)
+            {
+                Dte.ExecuteCommand("File.OpenFolder", "\"" + path + "\"");
+            }
+            else
+            {
+                ErrorHandler.ThrowOnFailure(solution.OpenSolutionFile(0, path));
+            }
+        }
         if (File.Exists(mainFile))
         {
             Dte.ItemOperations.OpenFile(mainFile);

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1 (2026-12-31, preview on the Visual Studio Marketplace)
+
+- **Open project** works when another solution is open. Until now that solution stayed open, and only the main program was shown
+  in the editor.
+
 ## 0.3.0 (2026-12-30, preview on the Visual Studio Marketplace)
 
 - For a teacher: the list of the saved projects of the students, with a filter for those that wait for a grade; a project opens
