@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 (in development)
+
+- The button **Open in Visual Studio** on the page of an assignment in Moodle opens the project here, and starts Visual Studio when
+  it does not run. A project that is on this computer already is not replaced. The site needs a version of
+  assignsubmission_codelab that has the button.
+
 ## 0.3.1 (2026-12-31, preview on the Visual Studio Marketplace)
 
 - **Open project** works when another solution is open. Until now that solution stayed open, and only the main program was shown

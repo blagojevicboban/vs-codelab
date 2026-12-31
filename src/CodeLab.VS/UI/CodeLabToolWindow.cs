@@ -46,6 +46,9 @@ public sealed class CodeLabToolWindow : ToolWindowPane
         ShowIn(Language.Load(Language.DefaultPath));
     }
 
+    /// <summary>Open the assignment of a link of the browser.</summary>
+    public void Open(string link) => ((AssignmentsControl)host.Content).Open(link);
+
     protected override void Dispose(bool disposing)
     {
         if (disposing)

@@ -16,6 +16,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Interop;
 using CodeLab.Core;
 using Microsoft.VisualStudio;
 using Microsoft.VisualStudio.Shell;
@@ -38,6 +39,12 @@ public partial class AssignmentsControl : UserControl
     private static bool warned;
 
     private bool busy;
+
+    // The link that is being opened reads the list itself.
+    private bool opening;
+
+    // The number of the last link: an older one that still waits is given up.
+    private int links;
 
     // The student chosen last, to stay chosen after a refresh.
     private int student;
@@ -182,7 +189,7 @@ public partial class AssignmentsControl : UserControl
 
     private void OnAccountChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (Current != null)
+        if (Current != null && !opening)
         {
             ShowList(Array.Empty<Assignment>(), null);
             Run(() => RefreshAsync(null));
@@ -198,6 +205,67 @@ public partial class AssignmentsControl : UserControl
             ShowAccounts(dialog.Account);
         }
     }
+
+    /// <summary>Open the assignment of a link of the browser, for the user who was signed in there.</summary>
+    public void Open(string text) => ThreadHelper.JoinableTaskFactory.RunAsync(async () =>
+    {
+        await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
+        var mine = ++links;
+        // Something else is being done, or a question waits for an answer.
+        while (busy || ComponentDispatcher.IsThreadModal)
+        {
+            await Task.Delay(300);
+            await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
+            if (mine != links)
+            {
+                return;
+            }
+        }
+        OpenLink link;
+        try
+        {
+            link = OpenLink.Parse(text);
+        }
+        catch (CodeLabException e)
+        {
+            Status.Text = e.Message;
+            return;
+        }
+        var account = store.Accounts.FirstOrDefault(link.IsOf);
+        if (account == null)
+        {
+            var dialog = new ConnectDialog(link.Site, Strings.Get("LinkConnect", new Uri(link.Site).Host));
+            if (dialog.ShowModal() != true || dialog.Account == null)
+            {
+                return;
+            }
+            account = dialog.Account;
+            store.Add(account);
+        }
+        opening = true;
+        try
+        {
+            ShowAccounts(account);
+        }
+        finally
+        {
+            opening = false;
+        }
+        Run(async () =>
+        {
+            await RefreshAsync(link.CmId);
+            if (!link.IsOf(account))
+            {
+                throw new CodeLabException(Strings.Get("LinkOtherUser", account.FullName));
+            }
+            var assignment = Selected ?? throw new CodeLabException(Strings.Get("LinkNotListed"));
+            List.ScrollIntoView(List.SelectedItem);
+            if (!assignment.CanGrade)
+            {
+                await OpenMineAsync(account, assignment, false);
+            }
+        });
+    }).FileAndForget("codelab/link");
 
     private void OnDisconnect(object sender, RoutedEventArgs e)
     {
@@ -319,36 +387,39 @@ public partial class AssignmentsControl : UserControl
             }
             return;
         }
-        Run(async () =>
+        Run(() => OpenMineAsync(account, assignment, again));
+    }
+
+    private async Task OpenMineAsync(Account account, Assignment assignment, bool again)
+    {
+        await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
+        var folder = ProjectScaffolder.Find(ProjectScaffolder.DefaultRoot, account, assignment);
+        if (folder != null && !again)
         {
-            var folder = ProjectScaffolder.Find(ProjectScaffolder.DefaultRoot, account, assignment);
-            if (folder != null && !again)
-            {
-                StudioProjects.Open(ProjectScaffolder.Existing(folder), MainFile(folder));
-                return;
-            }
-            if (folder != null && !Ask(Strings.Get("OpenLatestAsk")))
-            {
-                return;
-            }
-            var details = await Client(account).GetAssignmentAsync(assignment.CmId);
-            await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
-            var backup = "";
-            if (folder != null)
-            {
-                StudioProjects.SaveAll();
-                StudioProjects.CloseIfIn(folder);
-                backup = ProjectScaffolder.BackUp(folder, DateTime.Now);
-            }
-            else
-            {
-                details.Course = assignment.Course;
-                folder = ProjectScaffolder.FolderFor(ProjectScaffolder.DefaultRoot, account, details);
-            }
-            var path = ProjectScaffolder.Write(folder, account, details, DotNetSdk.FrameworkFor(StudioProjects.Major));
-            StudioProjects.Open(path, MainFile(folder));
-            Status.Text = backup.Length > 0 ? Strings.Get("OpenLatestDone", backup) : "";
-        });
+            StudioProjects.Open(ProjectScaffolder.Existing(folder), MainFile(folder));
+            return;
+        }
+        if (folder != null && !Ask(Strings.Get("OpenLatestAsk")))
+        {
+            return;
+        }
+        var details = await Client(account).GetAssignmentAsync(assignment.CmId);
+        await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
+        var backup = "";
+        if (folder != null)
+        {
+            StudioProjects.SaveAll();
+            StudioProjects.CloseIfIn(folder);
+            backup = ProjectScaffolder.BackUp(folder, DateTime.Now);
+        }
+        else
+        {
+            details.Course = assignment.Course;
+            folder = ProjectScaffolder.FolderFor(ProjectScaffolder.DefaultRoot, account, details);
+        }
+        var path = ProjectScaffolder.Write(folder, account, details, DotNetSdk.FrameworkFor(StudioProjects.Major));
+        StudioProjects.Open(path, MainFile(folder));
+        Status.Text = backup.Length > 0 ? Strings.Get("OpenLatestDone", backup) : "";
     }
 
     /// <summary>

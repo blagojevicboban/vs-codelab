@@ -10,16 +10,21 @@ using System;
 using System.ComponentModel.Design;
 using System.Runtime.InteropServices;
 using System.Threading;
+using System.Threading.Tasks;
 using CodeLab.VS.UI;
+using Microsoft.VisualStudio;
 using Microsoft.VisualStudio.Shell;
+using Microsoft.VisualStudio.Shell.Interop;
+using Microsoft.VisualStudio.Threading;
 using Task = System.Threading.Tasks.Task;
 
 namespace CodeLab.VS;
 
-/// <summary>The package: the command View, Other Windows, CodeLab and its window. Loaded when the window is first shown.</summary>
+/// <summary>The package: the command View, Other Windows, CodeLab and its window. Loaded in the background after the start, for the links of the browser.</summary>
 [PackageRegistration(UseManagedResourcesOnly = true, AllowsBackgroundLoading = true)]
 [ProvideMenuResource("Menus.ctmenu", 1)]
 [ProvideToolWindow(typeof(CodeLabToolWindow), Style = VsDockStyle.Tabbed, Window = EnvDTE.Constants.vsWindowKindSolutionExplorer)]
+[ProvideAutoLoad(VSConstants.UICONTEXT.ShellInitialized_string, PackageAutoLoadFlags.BackgroundLoad)]
 [ProvideBindingPath]
 [Guid(PackageGuid)]
 public sealed class CodeLabPackage : AsyncPackage
@@ -40,5 +45,30 @@ public sealed class CodeLabPackage : AsyncPackage
                 () => ShowToolWindowAsync(typeof(CodeLabToolWindow), 0, true, DisposalToken)).FileAndForget("codelab/show"), ShowWindow));
             CommentCommands.Register(commands, () => Comments);
         }
+        var suffix = "";
+        if (await GetServiceAsync(typeof(SVsAppCommandLine)) is IVsAppCommandLine line
+            && line.GetOption("rootSuffix", out var present, out var value) == VSConstants.S_OK && present != 0)
+        {
+            suffix = value ?? "";
+        }
+        JoinableTaskFactory.RunAsync(async () =>
+        {
+            await TaskScheduler.Default;
+            BrowserLinks.Register(suffix);
+            await BrowserLinks.ListenAsync(OpenAsync, DisposalToken);
+        }).FileAndForget("codelab/links");
+    }
+
+    /// <summary>Show the window and let it open the assignment of a link.</summary>
+    private async Task OpenAsync(string link)
+    {
+        await JoinableTaskFactory.SwitchToMainThreadAsync(DisposalToken);
+        if (await ShowToolWindowAsync(typeof(CodeLabToolWindow), 0, true, DisposalToken) is CodeLabToolWindow window)
+        {
+            await JoinableTaskFactory.SwitchToMainThreadAsync(DisposalToken);
+            System.Windows.Application.Current?.MainWindow?.Activate();
+            window.Open(link);
+        }
+        await TaskScheduler.Default;
     }
 }

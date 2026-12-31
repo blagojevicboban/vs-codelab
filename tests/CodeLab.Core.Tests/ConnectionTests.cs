@@ -35,6 +35,32 @@ public class ConnectionTests
     }
 
     [Theory]
+    [InlineData("codelab-vs://open?site=https%3A%2F%2Fa.rs%2Fmoodle&cm=12&user=7", "https://a.rs/moodle")]
+    [InlineData("codelab-vs://open/?site=http%3A%2F%2Flocalhost&cm=12&user=7", "http://localhost")]
+    [InlineData("CODELAB-VS://OPEN?user=7&cm=12&site=https://a.rs", "https://a.rs")]
+    public void LinkNamesAnAssignment(string text, string site)
+    {
+        var link = OpenLink.Parse(text);
+        Assert.Equal((site, 12, 7), (link.Site, link.CmId, link.UserId));
+        Assert.True(link.IsOf(new Account { Site = site, UserId = 7 }));
+        Assert.False(link.IsOf(new Account { Site = site, UserId = 8 }));
+        Assert.False(link.IsOf(new Account { Site = "https://b.rs", UserId = 7 }));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("https://a.rs")]
+    [InlineData("codelab-vs://run?site=https://a.rs&cm=12&user=7")]
+    [InlineData("codelab-vs://open?site=https://a.rs&cm=12")]
+    [InlineData("codelab-vs://open?site=https://a.rs&cm=-1&user=7")]
+    [InlineData("codelab-vs://open?site=https://a.rs&cm=1,2&user=7")]
+    [InlineData("codelab-vs://open?cm=12&user=7")]
+    [InlineData("codelab-vs://open?site=http://a.rs&cm=12&user=7")]
+    [InlineData("codelab-vs://open?site=file:///c:/x&cm=12&user=7")]
+    [InlineData("codelab-vs://open?site=https://a.rs&cm=12&user=7\" /command \"x")]
+    public void OtherLinksAreRefused(string text) => Assert.Throws<CodeLabException>(() => OpenLink.Parse(text));
+
+    [Theory]
     [InlineData(" moodle.tsp.edu.rs/ ", "https://moodle.tsp.edu.rs")]
     [InlineData("https://a.rs/moodle/", "https://a.rs/moodle")]
     [InlineData("https://a.rs/moodle?x=1#y", "https://a.rs/moodle")]

@@ -29,10 +29,13 @@ public partial class ConnectDialog : DialogWindow
 
     private Pkce? manual;
 
-    public ConnectDialog(string site)
+    /// <param name="site">The address to begin with.</param>
+    /// <param name="message">Why the dialog is shown, when the user did not ask for it.</param>
+    public ConnectDialog(string site, string message = "")
     {
         InitializeComponent();
         Site.Text = site;
+        Status.Text = message;
         Loaded += (_, _) => Site.Focus();
         Closed += (_, _) => waiting.Cancel();
     }

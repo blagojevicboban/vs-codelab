@@ -52,6 +52,10 @@
   <data name="Grade" xml:space="preserve"><value>Ocena: {0}</value></data>
   <data name="Language" xml:space="preserve"><value>Jezik</value></data>
   <data name="LanguageAuto" xml:space="preserve"><value>Automatski</value></data>
+  <data name="LinkBad" xml:space="preserve"><value>Ovaj link ne vodi do CodeLab zadatka.</value></data>
+  <data name="LinkConnect" xml:space="preserve"><value>Da bi se otvorio zadatak iz pregledača, poveži se sa sajtom {0}.</value></data>
+  <data name="LinkNotListed" xml:space="preserve"><value>Taj zadatak više ne dozvoljava Visual Studio, ili ga ne vidiš.</value></data>
+  <data name="LinkOtherUser" xml:space="preserve"><value>U pregledaču je bio prijavljen drugi korisnik. Ovde si sada {0}: izaberi zadatak u listi, ili se u pregledaču prijavi ovim nalogom.</value></data>
   <data name="NoAssignments" xml:space="preserve"><value>Još nijedan zadatak ne dozvoljava Visual Studio. Nastavnik to uključuje u podešavanjima zadatka.</value></data>
   <data name="NoStudentFiles" xml:space="preserve"><value>Ovaj projekat nema fajlove koji mogu ovde da se otvore.</value></data>
   <data name="NoSubmissions" xml:space="preserve"><value>Još nijedan učenik nije sačuvao projekat.</value></data>

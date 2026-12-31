@@ -17,6 +17,10 @@ desktop projects in C# (WinForms), which cannot run in a browser.
 4. After the teacher grades the project, the comments on its lines are in the **Error List** as messages. **Show comments** brings
    it up; a double click goes to the line.
 
+A student can also begin in Moodle: **Open in Visual Studio** on the page of the assignment. It works for a Windows user after
+Visual Studio was started once with this extension. When nobody is connected to that site as the user of the browser, the
+window to connect comes first.
+
 ### For a teacher
 
 An assignment where you grade shows the students who saved a project, with the state, the grade and the tests. **Open project**
@@ -56,6 +60,9 @@ the Windows user who runs it.
 - The token stays in memory. With *Keep me connected* it is also saved, encrypted for the Windows user (DPAPI). Do not use that
   on a computer where students share a Windows account.
 - Only HTTPS, except for `localhost`. Redirects are not followed, so the token goes to no other address.
+- The link of the button (`codelab-vs://`) has the address of the site, the number of the assignment and the number of the user,
+  and no token. Any page can have such a link, so it only opens assignments of an account that the user connected. Windows
+  gives it to `CodeLab.Open.exe`, which hands it over through a pipe that only programs of the same Windows user can write to.
 - Project files of MSBuild and NuGet that come from Moodle are never written to the disk: the extension makes its own. A teacher
   also does not get files such as `package.json` from a student, since Visual Studio can install packages as soon as it sees them.
 - The projects a teacher opens stay in `CodeLab` in the user folder of the teacher until they are deleted there.

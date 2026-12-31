@@ -52,6 +52,10 @@
   <data name="Grade" xml:space="preserve"><value>Grade: {0}</value></data>
   <data name="Language" xml:space="preserve"><value>Language</value></data>
   <data name="LanguageAuto" xml:space="preserve"><value>Automatic</value></data>
+  <data name="LinkBad" xml:space="preserve"><value>This link does not lead to a CodeLab assignment.</value></data>
+  <data name="LinkConnect" xml:space="preserve"><value>To open the assignment from the browser, connect to {0}.</value></data>
+  <data name="LinkNotListed" xml:space="preserve"><value>That assignment does not allow Visual Studio any more, or you cannot see it.</value></data>
+  <data name="LinkOtherUser" xml:space="preserve"><value>The browser was signed in as another user. Here you are now {0}: choose the assignment in the list, or sign in in the browser with this account.</value></data>
   <data name="NoAssignments" xml:space="preserve"><value>No assignment allows Visual Studio yet. The teacher turns it on in the settings of the assignment.</value></data>
   <data name="NoStudentFiles" xml:space="preserve"><value>This project has no files that can be opened here.</value></data>
   <data name="NoSubmissions" xml:space="preserve"><value>No student has saved a project yet.</value></data>
