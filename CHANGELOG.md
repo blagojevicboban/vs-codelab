@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.0 (in development)
+## 0.5.0 (2027-01-01, preview on the Visual Studio Marketplace)
 
 - The button **Open in Visual Studio** beside a submitted project in Moodle opens the project of that student for the teacher.
   The site needs a version of assignsubmission_codelab that has the button.

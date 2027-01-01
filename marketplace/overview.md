@@ -35,6 +35,8 @@ with F5.
 
 - **The projects of the students** are in a list with the state, the grade and the tests. One filter leaves only those that
   wait for a grade.
+- **One click from Moodle.** The button *Open in Visual Studio* beside a submitted project on the grading page opens the
+  project of that student here.
 - **Open a project and press F5.** What you change stays on your computer.
 - **Comment on a line** with a right click in the code. The comment is saved in Moodle, and the student reads it after the
   grade is released.
@@ -68,7 +70,8 @@ Projects that a group submits together can be graded only in Moodle.
 ## Privacy and security
 
 - You type your password only in the browser. The extension gets a token that works only for the CodeLab assignments of your
-  account, for 30 days.
+  account, for 30 days. The token of a site administrator reaches the assignments of all courses, so connect such an account
+  only on your own computer.
 - The token is saved only when you choose *Keep me connected*, encrypted for your Windows user. Do not use that where students
   share a Windows account.
 - The extension talks only to the Moodle site you typed, over HTTPS. When you run the tests, the site sends your files to the
