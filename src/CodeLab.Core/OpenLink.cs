@@ -13,13 +13,15 @@ using System.Web;
 namespace CodeLab.Core;
 
 /// <summary>
-/// The link behind the button on the page of an assignment: codelab-vs://open?site=...&amp;cm=...&amp;user=... Any page can
-/// have such a link, so it only names an assignment. It opens nothing without an account that the user connected.
+/// The link behind the buttons in Moodle: codelab-vs://open?site=...&amp;cm=...&amp;user=... for a student, and
+/// codelab-vs://grade?...&amp;student=... for a teacher who opens the project of a student. Any page can have such a link, so it
+/// only names what to open. It opens nothing without an account that the user connected.
 /// </summary>
 public sealed class OpenLink
 {
-    private OpenLink(string site, int cmId, int userId)
+    private OpenLink(string site, int cmId, int userId, int studentId)
     {
+        StudentId = studentId;
         Site = site;
         CmId = cmId;
         UserId = userId;
@@ -32,15 +34,21 @@ public sealed class OpenLink
     /// <summary>Who was signed in in the browser. On a shared computer somebody else can be connected here.</summary>
     public int UserId { get; }
 
+    /// <summary>Whose project a teacher opens; 0 in the link of a student.</summary>
+    public int StudentId { get; }
+
     public static OpenLink Parse(string text)
     {
-        if (OpenChannel.LooksRight(text) && Uri.TryCreate(text, UriKind.Absolute, out var uri)
-            && string.Equals(uri.Host, "open", StringComparison.OrdinalIgnoreCase))
+        if (OpenChannel.LooksRight(text) && Uri.TryCreate(text, UriKind.Absolute, out var uri))
         {
+            var grade = string.Equals(uri.Host, "grade", StringComparison.OrdinalIgnoreCase);
             var query = HttpUtility.ParseQueryString(uri.Query);
-            if (Number(query["cm"], out var cm) && Number(query["user"], out var user))
+            var student = 0;
+            if ((grade || string.Equals(uri.Host, "open", StringComparison.OrdinalIgnoreCase))
+                && Number(query["cm"], out var cm) && Number(query["user"], out var user)
+                && (!grade || Number(query["student"], out student)))
             {
-                return new OpenLink(SiteUrl.Normalize(query["site"] ?? ""), cm, user);
+                return new OpenLink(SiteUrl.Normalize(query["site"] ?? ""), cm, user, student);
             }
         }
         throw new CodeLabException(Strings.Get("LinkBad"));

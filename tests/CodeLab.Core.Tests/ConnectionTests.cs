@@ -62,8 +62,18 @@ public class ConnectionTests
         Assert.False(link.IsOf(new Account { Site = "https://b.rs", UserId = 7 }));
     }
 
+    [Fact]
+    public void LinkOfATeacherNamesAStudent()
+    {
+        var link = OpenLink.Parse("codelab-vs://grade?site=https%3A%2F%2Fa.rs&cm=12&user=7&student=30");
+        Assert.Equal((12, 7, 30), (link.CmId, link.UserId, link.StudentId));
+        Assert.Equal(0, OpenLink.Parse("codelab-vs://open?site=https://a.rs&cm=12&user=7&student=30").StudentId);
+    }
+
     [Theory]
     [InlineData("")]
+    [InlineData("codelab-vs://grade?site=https://a.rs&cm=12&user=7")]
+    [InlineData("codelab-vs://grade?site=https://a.rs&cm=12&user=7&student=0")]
     [InlineData("https://a.rs")]
     [InlineData("codelab-vs://run?site=https://a.rs&cm=12&user=7")]
     [InlineData("codelab-vs://open?site=https://a.rs&cm=12")]

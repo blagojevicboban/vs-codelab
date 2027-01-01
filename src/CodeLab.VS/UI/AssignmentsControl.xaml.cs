@@ -206,7 +206,7 @@ public partial class AssignmentsControl : UserControl
         }
     }
 
-    /// <summary>Open the assignment of a link of the browser, for the user who was signed in there.</summary>
+    /// <summary>Open what a link of the browser names, for the user who was signed in there.</summary>
     public void Open(string text) => ThreadHelper.JoinableTaskFactory.RunAsync(async () =>
     {
         await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
@@ -253,6 +253,12 @@ public partial class AssignmentsControl : UserControl
         }
         Run(async () =>
         {
+            if (link.StudentId > 0)
+            {
+                // The list of students selects this one, also when the project has a grade already.
+                student = link.StudentId;
+                OnlyToGrade.IsChecked = false;
+            }
             await RefreshAsync(link.CmId);
             if (!link.IsOf(account))
             {
@@ -260,7 +266,15 @@ public partial class AssignmentsControl : UserControl
             }
             var assignment = Selected ?? throw new CodeLabException(Strings.Get("LinkNotListed"));
             List.ScrollIntoView(List.SelectedItem);
-            if (!assignment.CanGrade)
+            if (link.StudentId > 0)
+            {
+                if (!assignment.CanGrade)
+                {
+                    throw new CodeLabException(Strings.Get("LinkNotListed"));
+                }
+                await OpenStudentAsync(account, assignment, new Submission { UserId = link.StudentId });
+            }
+            else if (!assignment.CanGrade)
             {
                 await OpenMineAsync(account, assignment, false);
             }

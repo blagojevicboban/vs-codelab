@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0 (in development)
+
+- The button **Open in Visual Studio** beside a submitted project in Moodle opens the project of that student for the teacher.
+  The site needs a version of assignsubmission_codelab that has the button.
+
 ## 0.4.2 (2027-01-01, preview on the Visual Studio Marketplace)
 
 - A C# project that is opened here no longer shows the message IDE1006 (naming rule) for names like `btnAdd_Click`, which the
