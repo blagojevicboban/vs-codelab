@@ -92,6 +92,7 @@ public sealed class ProjectTests : IDisposable
         var project = File.ReadAllText(Path.Combine(root, "Vezba_1_Sifre.csproj"));
         Assert.Contains("<TargetFramework>net9.0-windows</TargetFramework>", project);
         Assert.Contains("<RootNamespace>Igra.App</RootNamespace>", project);
+        Assert.Contains("    <NoWarn>$(NoWarn);IDE1006</NoWarn>", project);
 
         Put("bin/Debug/x.txt", "x");
         Put(".vs/x.txt", "x");

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.2 (2027-01-01, preview on the Visual Studio Marketplace)
+
+- A C# project that is opened here no longer shows the message IDE1006 (naming rule) for names like `btnAdd_Click`, which the
+  designer makes. A project that is on this computer already keeps its settings until **Download again**.
+
 ## 0.4.1 (2026-12-31, preview on the Visual Studio Marketplace)
 
 - The button **Open in Visual Studio** on the page of an assignment in Moodle opens the project here, and starts Visual Studio when

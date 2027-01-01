@@ -3,7 +3,7 @@
 An extension for **Visual Studio 2022 and 2026** that opens, tests and submits the CodeLab assignments of a Moodle site, also
 desktop projects in C# (WinForms), which cannot run in a browser.
 
-> Status: **0.4.1, a preview** on the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=blagojevicboban.CodeLabForVisualStudio). It needs a version of
+> Status: **0.4.2, a preview** on the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=blagojevicboban.CodeLabForVisualStudio). It needs a version of
 > [assignsubmission_codelab](https://github.com/blagojevicboban/moodle-assignsubmission_codelab) newer than 0.12.0, with
 > *Visual Studio* turned on by the administrator and *Allow Visual Studio* by the teacher.
 

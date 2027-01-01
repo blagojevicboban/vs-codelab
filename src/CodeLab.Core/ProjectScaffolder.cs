@@ -268,6 +268,7 @@ public static class ProjectScaffolder
         return char.IsDigit(safe[0]) ? "_" + safe : safe;
     }
 
+    // IDE1006 is about the names the designer gives, like btnAdd_Click: beside the comments of the teacher it only confuses.
     private static string CSharpProject(string framework, bool desktop, string space) => $"""
         <Project Sdk="Microsoft.NET.Sdk">
 
@@ -278,6 +279,7 @@ public static class ProjectScaffolder
             {(desktop
                 ? "<UseWindowsForms>true</UseWindowsForms>\r\n    <Nullable>enable</Nullable>\r\n    <ImplicitUsings>enable</ImplicitUsings>"
                 : "<ImplicitUsings>disable</ImplicitUsings>")}
+            <NoWarn>$(NoWarn);IDE1006</NoWarn>
           </PropertyGroup>
 
         </Project>
